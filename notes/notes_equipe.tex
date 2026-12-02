@@ -1,0 +1,577 @@
+% !TEX program = xelatex
+\documentclass[10pt,a4paper]{article}
+\usepackage[top=1.6cm,bottom=1.7cm,left=1.9cm,right=1.9cm]{geometry}
+\usepackage[french]{babel}
+\usepackage{lmodern}               % scalable maths fonts
+\usepackage{fontspec}            % compile with XeLaTeX (latexmkrc in this folder)
+\setmainfont{Georgia}[Scale=0.9]
+\setsansfont{Georgia}[Scale=0.9]
+\renewcommand{\familydefault}{\rmdefault}
+\usepackage{amsmath,amssymb,booktabs,tabularx,enumitem,microtype,needspace}
+\usepackage[table]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{navy}{HTML}{1F3A5F}
+\definecolor{accent}{HTML}{2E8B78}
+\definecolor{tint}{HTML}{EEF5F3}
+\definecolor{muted}{HTML}{6B7280}
+\definecolor{rowgrey}{HTML}{F4F5F7}
+\definecolor{warn}{HTML}{B7791F}
+\definecolor{warnbg}{HTML}{FDF6E7}
+
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlist{nosep,leftmargin=1.2em}
+\setlist[itemize]{label={\color{accent}\small$\blacktriangleright$}}
+\renewcommand{\arraystretch}{1.2}
+\titleformat{\section}{\large\bfseries\color{navy}}{\thesection.}{0.5em}{}[{\color{accent!40}\titlerule[0.5pt]}]
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titleformat{\subsection}{\normalsize\bfseries\color{accent}}{}{0em}{}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+
+\newtcolorbox{encadre}[1][]{enhanced,colback=tint,colframe=tint,arc=2pt,boxsep=3pt,left=6pt,#1}
+\newtcolorbox{attention}{enhanced,colback=warnbg,colframe=warnbg,borderline west={2.5pt}{0pt}{warn},arc=0pt,boxsep=3pt,left=6pt}
+\newcommand{\q}[1]{\needspace{4\baselineskip}\textbf{\color{navy}Q : #1}\par}
+\newcommand{\slide}[1]{{\small\color{muted}#1}}
+
+\begin{document}
+
+{\color{accent}\small\bfseries NOTES INTERNES \textbullet{} NE PAS DIFFUSER}\par\vspace{2pt}
+{\fontsize{20}{24}\selectfont\bfseries\color{navy} Projet US Tech Volatility Targeting}\par\vspace{2pt}
+{\color{muted}Ce qu'il faut savoir avant le pitch du 9 janvier \textbullet{} 10 minutes + questions}\par
+\vspace{6pt}
+
+% ------------------------------------------------------------------
+\section{Le projet en 30 secondes}
+On prend 20 grosses valeurs tech américaines, à poids égal. Chaque vendredi, on mesure
+la volatilité récente du panier. Si elle est plus élevée que notre cible (15\,\%), on
+vend une partie des actions et on met le reste en bons du Trésor. Si elle est basse, on
+est investi à 100\,\%. Résultat : on garde l'essentiel de la hausse de la tech, mais on
+perd environ deux fois moins dans les krachs.
+
+\textbf{Nouveau : la variante Top-5.} Chaque vendredi, on reclasse les 20 titres selon
+leur performance des 6 derniers mois et on ne garde que les 5 meilleurs, \textbf{pondérés
+selon leur momentum} (maximum 40\,\% par titre), puis on applique la même règle de
+volatilité. Résultat : plus de rendement en achat-conservation, mais \textbf{pas de gain
+une fois le risque contrôlé} (Sharpe de S2 à 0,91 contre 0,96) et trois fois plus de
+transactions. On la présente comme une piste
+testée, \textbf{pas comme notre recommandation}.
+
+\textbf{Nouveau : comparaison avec la santé (Healthcare Equipment).} On applique exactement
+les mêmes règles à 14 grosses valeurs américaines d'équipement médical (Abbott, Medtronic,
+Stryker, Intuitive Surgical\dots), comparées à l'ETF IHI. La cible de 15\,\% est tenue et
+le krach Covid est divisé par deux, mais \textbf{le Sharpe baisse} (0,50 contre 0,58 en
+achat-conservation). Conclusion : la méthode marche quand les grosses pertes arrivent avec
+une forte volatilité (la tech en 2022), pas quand elles sont très rapides puis rebondissent
+(santé 2020) ou lentes et calmes (santé 2021--2026).
+
+\begin{encadre}
+\textbf{\color{navy}La phrase à retenir :} \emph{« Technology returns close to the index
+with about two thirds of its risk. »}
+\end{encadre}
+
+% ------------------------------------------------------------------
+\section{Méthodologie détaillée}
+
+\subsection{Ce qui est commun aux deux modèles (S2 et S3)}
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=1.5em]
+\item \textbf{Le panier.} Les 20 titres tech, à poids égal. Le rendement quotidien du
+panier est la moyenne des rendements des 20 titres :
+$r_t=\frac{1}{20}\sum_{i=1}^{20} r_{i,t}$, avec des prix ajustés des dividendes et des
+divisions d'actions.
+\item \textbf{L'estimation du risque.} Chaque vendredi $t$, on calcule l'écart-type des
+20 derniers rendements quotidiens du panier (environ un mois de bourse), puis on
+l'annualise :
+\[\hat\sigma_t=\sqrt{252}\times\sqrt{\frac{1}{19}\sum_{k=0}^{19}\left(r_{t-k}-\bar r\right)^2}\]
+où $\bar r$ est la moyenne de ces 20 rendements. Sur 2016--2026, $\hat\sigma_t$ vaut
+19,6\,\% en médiane, mais monte à 97,5\,\% en mars 2020.
+\textit{Tests de robustesse :} fenêtre de 60 jours, ou moyenne exponentielle (EWMA,
+$\hat\sigma_t^2=0{,}94\,\hat\sigma_{t-1}^2+0{,}06\,r_t^2$, qui donne plus de poids aux jours
+récents).
+\item \textbf{La règle d'exposition} $L_t$ (entre 0 et 100\,\%) : c'est la seule chose qui
+change entre S2 et S3 (voir plus bas).
+\item \textbf{La construction du portefeuille.} Au vendredi soir, on vise $L_t/20$ dans
+chaque titre et $1-L_t$ en T-bills. Le cash rapporte le taux à 3 mois du jour
+(\texttt{\^{}IRX}, divisé par 100 puis par 252).
+\item \textbf{Le calendrier (pas de biais d'anticipation).} $\hat\sigma_t$ utilise les prix
+jusqu'à la clôture du vendredi inclus ; on passe les ordres à cette clôture ; le nouveau
+portefeuille ne gagne qu'à partir du lundi :
+\[R_{p,t+1}=\sum_i w_{i,t}\,r_{i,t+1}+w_{\text{cash},t}\,r_{f,t+1}\]
+\item \textbf{Entre deux vendredis, les poids dérivent} avec les prix (on ne rééquilibre
+pas gratuitement chaque jour) : $w_{i,t+1}=w_{i,t}\,(1+r_{i,t+1})/(1+R_{p,t+1})$.
+\item \textbf{Les coûts.} Chaque vendredi, la rotation est
+$\text{TO}_t=\sum_i\left|w_i^{\text{cible}}-w_i^{\text{dérivé}}\right|$, et on paie
+$10\,\text{bp}\times\text{TO}_t$. La valeur du portefeuille devient
+$V_t=V_{t-1}\,(1+R_{p,t})\,(1-0{,}001\,\text{TO}_t)$. La rotation vient de deux sources :
+le retour aux poids égaux (environ 135\,\% par an même sans changer $L_t$) et les
+changements d'exposition.
+\end{enumerate}
+
+\textbf{Pourquoi ça doit marcher (Moreira \& Muir, 2017) :} la volatilité est persistante
+(une semaine agitée est souvent suivie d'une autre) mais elle n'est pas compensée par un
+rendement plus élevé. Réduire l'exposition quand elle monte améliore donc le rendement
+par unité de risque.
+
+\subsection{Modèle 1 : S2, cible de volatilité à 15\,\% (notre stratégie)}
+\[\boxed{L_t=\min\left(1,\ \frac{15\,\%}{\hat\sigma_t}\right)}\]
+\textbf{Idée :} la volatilité du portefeuille est à peu près $L_t\times\hat\sigma_t$. En
+choisissant $L_t=15\,\%/\hat\sigma_t$, on vise donc toujours 15\,\% de risque, quel que
+soit le marché. Le plafond à 1 interdit le levier : quand le marché est plus calme que
+15\,\%, on est simplement investi à 100\,\% (et la volatilité est alors sous la cible).
+
+\begin{center}\small
+\rowcolors{2}{white}{rowgrey}
+\begin{tabular}{@{}lrrr@{}}
+\rowcolor{navy}\color{white}\textbf{Vendredi} & \color{white}\textbf{$\hat\sigma_t$} & \color{white}\textbf{Calcul} & \color{white}\textbf{Exposition S2} \\
+Marché calme (ex. 2017) & 12\,\% & $15/12>1$ & 100\,\% \\
+2 août 2024 (carry unwind) & 30,3\,\% & $15/30{,}3$ & 50\,\% \\
+17 juin 2022 (baisse tech) & 39,6\,\% & $15/39{,}6$ & 38\,\% \\
+20 mars 2020 (Covid) & 97,5\,\% & $15/97{,}5$ & 15\,\% \\
+\end{tabular}
+\end{center}
+\textbf{En pratique sur 2016--2026 :} exposition moyenne 75\,\%, sous 100\,\% dans 74\,\%
+des semaines, minimum 14\,\% (27 mars 2020). L'exposition bouge en moyenne de 6 points
+par semaine. Volatilité réalisée 15,7\,\% : un peu au-dessus de la cible parce que
+l'estimation a du retard (elle regarde les 20 jours passés) et qu'on ne réajuste qu'une
+fois par semaine. Point faible : après un krach, $\hat\sigma_t$ reste élevée quelques
+semaines, donc on rachète lentement et on rate une partie du rebond.
+
+\subsection{Modèle 2 : S3, ciblage conditionnel}
+S3 ne réduit l'exposition que dans les périodes \emph{exceptionnellement} agitées.
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=1.5em]
+\item \textbf{Le seuil.} $\theta_t$ = 80\textsuperscript{e} percentile de toutes les
+valeurs de $\hat\sigma$ observées depuis janvier 2013 jusqu'au vendredi $t$ (fenêtre
+qui s'agrandit : on n'utilise que le passé, et il faut au moins 252 jours, donc un
+premier seuil en janvier 2014). Concrètement : $\hat\sigma_t$ n'est au-dessus de
+$\theta_t$ que dans les 20\,\% de périodes les plus agitées vues jusque-là.
+\item \textbf{La règle.}
+\[\boxed{L_t=\begin{cases}1 & \text{si } \hat\sigma_t\le\theta_t\\[2pt]
+\theta_t/\hat\sigma_t & \text{si } \hat\sigma_t>\theta_t\end{cases}}\]
+Au-dessus du seuil, on ramène le risque au niveau du seuil (et non à 15\,\%).
+\item \textbf{Un seuil qui évolue.} Comme il dépend de l'historique, il monte après les
+périodes agitées : 19,3\,\% début 2016, 26,4\,\% aujourd'hui (entre 18,8 et 28,6\,\% sur
+la période).
+\end{enumerate}
+
+\begin{center}\small
+\rowcolors{2}{white}{rowgrey}
+\begin{tabular}{@{}lrrrr@{}}
+\rowcolor{navy}\color{white}\textbf{Vendredi} & \color{white}\textbf{$\hat\sigma_t$} & \color{white}\textbf{Seuil $\theta_t$} & \color{white}\textbf{Exposition S3} & \color{white}\textbf{(S2)} \\
+2 août 2024 & 30,3\,\% & 26,6\,\% & 88\,\% & 50\,\% \\
+17 juin 2022 & 39,6\,\% & 25,5\,\% & 64\,\% & 38\,\% \\
+20 mars 2020 & 97,5\,\% & 21,1\,\% & 22\,\% & 15\,\% \\
+\end{tabular}
+\end{center}
+\textbf{En pratique :} exposition moyenne 92\,\%, réduite dans 31\,\% des semaines
+seulement (74\,\% pour S2), minimum 20\,\% (27 mars 2020).
+
+\subsection{S2 et S3 côte à côte (tech, 2016--2026)}
+\begin{center}\small
+\rowcolors{2}{white}{rowgrey}
+\begin{tabular}{@{}lll@{}}
+\rowcolor{navy} & \color{white}\textbf{S2 cible 15\,\%} & \color{white}\textbf{S3 conditionnelle} \\
+Objectif & Risque constant de 15\,\% & Couper seulement les pics de risque \\
+Quand on réduit & Dès que $\hat\sigma_t>15\,\%$ & Si $\hat\sigma_t>$ 80\textsuperscript{e} percentile passé \\
+Semaines réduites & 74\,\% & 31\,\% \\
+Exposition moyenne & 75\,\% & 92\,\% \\
+Rendement / volatilité & 17,4\,\% / 15,7\,\% & 20,9\,\% / 20,5\,\% \\
+Sharpe / perte max & \textbf{0,96} / \textbf{$-$22,6\,\%} & 0,92 / $-$34,4\,\% \\
+Rotation par an & 343\,\% & 238\,\% \\
+\end{tabular}
+\end{center}
+\textbf{À retenir :} S2 protège mieux et tient une promesse de risque précise, c'est
+pour ça qu'on la recommande. S3 garde plus de rendement et de hausse (elle a fait tout le
+rallye 2023--24) mais protège moins : c'est un compromis pour un client plus tolérant.
+
+\subsection{Ce qui change pour la variante Top-5 et pour la santé}
+\begin{itemize}
+\item \textbf{Top-5 :} mêmes règles S2 et S3, mais le panier change chaque vendredi (5
+titres pondérés par le momentum, voir section 3). $\hat\sigma_t$ est alors calculée sur
+les 20 derniers jours \emph{des 5 titres qu'on va acheter, avec leurs nouveaux poids} :
+c'est le risque du portefeuille qu'on s'apprête à détenir, pas celui de l'ancien.
+\item \textbf{Santé :} exactement les mêmes règles, sur les 14 titres à poids égal
+(7,1\,\% chacun), comparées à IHI.
+\end{itemize}
+
+% ------------------------------------------------------------------
+\section{Définitions : momentum, rotation, contraintes et indicateurs}
+Notations : $r_t$ rendement quotidien du portefeuille (net de frais), $r_{f,t}$ taux sans
+risque du jour (T-bill), $b_t$ rendement quotidien de l'indice de référence (QQQ ou IHI),
+$N$ nombre de jours du backtest, $A=252$ jours de bourse par an, $Y=N/A$ nombre
+d'années, $V_t$ valeur du portefeuille (base 1), $w_{i,t}$ poids du titre $i$.
+
+\newcommand{\defi}[3]{\needspace{4\baselineskip}\textbf{\color{navy}#1}\quad #2\par
+{\small\color{muted}#3}\par\vspace{3pt}}
+
+\subsection{Momentum (variante Top-5)}
+\defi{Momentum}{$m_{i,t}=\dfrac{P_{i,t-s}}{P_{i,t-s-n}}-1$, avec $n=126$ jours (6 mois) et
+$s=0$ dans le cas de base.}{La performance passée du titre sur 6 mois, dividendes inclus.
+Idée : les titres qui ont le plus monté récemment ont tendance à continuer quelque temps.
+Variante « 12-1 mois » : $n=231$, $s=21$ (on regarde de 12 mois à 1 mois en arrière, pour
+ignorer le dernier mois, souvent sujet à des retournements). On classe les 20 titres
+chaque vendredi et on garde les 5 plus forts.}
+
+\subsection{Rotation (turnover) et coûts}
+\defi{Rotation d'un vendredi}{$\text{TO}_t=\sum_i\left|w_i^{\text{cible}}-w_{i,t}^{\text{dérivé}}\right|$}
+{La part du portefeuille qu'on doit acheter ou vendre en actions ce jour-là pour revenir
+aux poids voulus. Exemple : passer de 100\,\% à 60\,\% d'actions donne
+$\text{TO}=40\,\%$ ; remplacer un titre de 20\,\% par un autre donne 40\,\% (20 vendus + 20
+achetés). Les mouvements de cash ne sont pas comptés en plus.}
+\defi{Rotation annuelle}{$\text{TO}_{\text{an}}=\dfrac{1}{Y}\sum_t \text{TO}_t$}
+{Combien de fois, en valeur, on échange le portefeuille chaque année. 343\,\% pour S2 :
+on traite chaque année l'équivalent de 3,4 fois la taille du fonds.}
+\defi{Coût et frein de coût (cost drag)}{coût du jour $=10\,\text{bp}\times\text{TO}_t$ ;
+cost drag $=\dfrac{1}{Y}\sum_t 0{,}001\,\text{TO}_t$}
+{Ce que les frais de transaction retirent au rendement chaque année : 0,3\,\% pour S2.}
+
+\subsection{Contraintes}
+\defi{Levier (long-only)}{$w_{i,t}\ge 0,\qquad 0\le L_t=\sum_i w_{i,t}\le 1,\qquad
+w_{\text{cash},t}=1-L_t\ge 0$}{On n'emprunte pas et on ne vend pas à découvert : on est
+au maximum investi à 100\,\%, le reste est en T-bills.}
+\defi{Concentration}{$w_{i,t}\le 5\,\%$ pour tout titre $i$}{Aucun titre ne peut faire
+couler le fonds à lui seul. Avec 20 titres à poids égal, $w_i=L_t/20\le 5\,\%$ :
+respecté par construction. Santé (14 titres) : 7,1\,\%, au-dessus. Top-5 : jusqu'à
+40\,\%, très au-dessus.}
+\defi{Liquidité}{$\text{AUM}\times w_i\le 5\,\%\times\text{ADV}_i$, où
+$\text{ADV}_i=\frac{1}{T}\sum_{d}\text{Prix}_{i,d}\times\text{Volume}_{i,d}$ sur les 12
+derniers mois}{On doit pouvoir vendre toute la ligne en une journée sans peser plus de
+5\,\% des échanges du titre, donc sans faire bouger son prix. On en déduit la
+\textbf{capacité} : $\text{AUM}_{\max}=\min_i\left(5\,\%\times\text{ADV}_i/w_i\right)$. Tech :
+PYPL, 830\,M\$/jour, une ligne de 25\,M\$ (fonds de 500\,M\$) = 3\,\%. Santé : TFX,
+97\,M\$/jour, capacité d'environ 70\,M\$.}
+\defi{Rotation}{$\text{TO}_{\text{an}}\le 400\,\%$ et cost drag $\le 0{,}5\,\%$ par an}
+{Limiter les frais et le travail de passage d'ordres. Respecté par S2 (343\,\%), pas par
+le Top-5 (1\,113\,\%).}
+\defi{Tracking error (suivie, pas plafonnée)}{$\text{TE}=\sqrt{A}\times
+\text{écart-type}(r_t-b_t)$}{À quel point le portefeuille s'écarte de son indice. Le mandat
+est un budget de risque, pas une gestion indicielle : on la mesure (11,5\,\% pour S2)
+sans la limiter.}
+
+\subsection{Indicateurs de performance et de risque}
+\defi{Rendement annualisé (CAGR)}{$\text{CAGR}=\left(\prod_t(1+r_t)\right)^{1/Y}-1$}
+{Le rendement moyen composé par an : le taux fixe qui donnerait la même valeur finale.}
+\defi{Volatilité annualisée}{$\sigma=\sqrt{A}\times\text{écart-type}(r_t)$}
+{L'amplitude typique des variations sur un an. 15,7\,\% : une année normale se situe à peu
+près à $\pm 16$ points autour du rendement moyen.}
+\defi{Rendement excédentaire}{$e_t=r_t-r_{f,t}$}{Ce qu'on gagne en plus du placement
+sans risque (T-bills).}
+\defi{Ratio de Sharpe}{$\text{Sharpe}=\dfrac{A\times\overline{e_t}}{\sigma}$}
+{Le rendement au-dessus du sans risque par unité de risque total. C'est notre indicateur
+principal pour comparer des stratégies à risques différents.}
+\defi{Ratio de Sortino}{$\text{Sortino}=\dfrac{A\times\overline{e_t}}{\sqrt{A}\times
+\text{écart-type}(e_t \mid e_t<0)}$}{Comme le Sharpe, mais ne pénalise que la volatilité des
+jours de baisse (écart-type calculé sur les seuls jours où $e_t<0$) : la volatilité à la
+hausse n'est pas un vrai risque pour l'investisseur.}
+\defi{Perte maximale (max drawdown)}{$\text{MDD}=\min_t\left(\dfrac{V_t}{\max_{s\le t}V_s}-1\right)$}
+{La pire baisse entre un plus-haut et le point le plus bas qui suit : ce qu'aurait perdu
+quelqu'un entré au pire moment. $-22{,}6\,\%$ pour S2 contre $-40{,}9\,\%$ en
+achat-conservation.}
+\defi{Ratio de Calmar}{$\text{Calmar}=\text{CAGR}/|\text{MDD}|$}{Combien de rendement
+annuel on obtient par point de perte maximale.}
+\defi{Pire mois}{$\min_m\left(\prod_{t\in m}(1+r_t)-1\right)$}{La plus mauvaise
+performance sur un mois calendaire.}
+\defi{Bêta}{$\beta=\dfrac{\text{Cov}(r_t,b_t)}{\text{Var}(b_t)}$}{La sensibilité à
+l'indice : $\beta=0{,}61$ veut dire que si le Nasdaq-100 baisse de 10\,\%, S2 baisse en
+moyenne d'environ 6\,\%.}
+\defi{Ratio d'information}{$\text{IR}=\dfrac{A\times\overline{(r_t-b_t)}}{\text{TE}}$}
+{La surperformance moyenne contre l'indice par unité de tracking error. Négatif pour S2
+($-0{,}18$) : normal, on sacrifie du rendement pour réduire le risque.}
+\defi{Exposition moyenne}{$\bar L=\frac{1}{N}\sum_t\sum_i w_{i,t}$}{La part moyenne
+investie en actions (75\,\% pour S2), le reste étant en T-bills.}
+\defi{Valeur finale de 100\,\$}{$100\times\prod_t(1+r_t)$}{Ce que seraient devenus 100\,\$
+investis le 4 janvier 2016, frais déduits.}
+\defi{Volatilité réalisée glissante}{$\sqrt{A}\times\text{écart-type}(r_{t-125},\dots,r_t)$}
+{La volatilité des 6 derniers mois, utilisée dans le graphique « realised volatility »
+pour vérifier qu'on reste proche de la cible.}
+
+\section{Les chiffres à connaître par cœur}
+\begin{center}\small
+\rowcolors{2}{white}{rowgrey}
+\begin{tabular}{@{}lrrr@{}}
+\rowcolor{navy}\color{white}\textbf{2016 -- nov. 2026, nets de frais} & \color{white}\textbf{S2 (15\,\%)} & \color{white}\textbf{Panier 100\,\%} & \color{white}\textbf{Nasdaq-100} \\
+Rendement annuel & 17,4\,\% & 24,3\,\% & 18,4\,\% \\
+Volatilité réalisée & \textbf{15,7\,\%} & 24,9\,\% & 22,5\,\% \\
+Ratio de Sharpe & \textbf{0,96} & 0,91 & 0,76 \\
+Perte maximale (max drawdown) & \textbf{$-$22,6\,\%} & $-$40,9\,\% & $-$35,1\,\% \\
+Krach Covid (fév.--mars 2020) & $-$13,0\,\% & $-$27,3\,\% & $-$27,2\,\% \\
+Baisse tech 2022 & $-$20,1\,\% & $-$36,5\,\% & $-$34,7\,\% \\
+Rallye IA 2023--mi-2024 & +76\,\% & +110\,\% & +91\,\% \\
+Exposition moyenne & 75\,\% & 100\,\% & 100\,\% \\
+Rotation annuelle / coût & 343\,\% / 0,3\,\% & 135\,\% / 0,1\,\% & -- \\
+Tracking error vs Nasdaq-100 & 11,5\,\% & 6,7\,\% & -- \\
+\end{tabular}
+\end{center}
+
+\subsection{Variante Top-5 : les chiffres à connaître}
+\begin{center}\small
+\rowcolors{2}{white}{rowgrey}
+\begin{tabular}{@{}lrrrr@{}}
+\rowcolor{navy}\color{white}\textbf{2016 -- nov. 2026, nets de frais} & \color{white}\textbf{S1 20 titres} & \color{white}\textbf{S1 Top-5} & \color{white}\textbf{S2 20 titres} & \color{white}\textbf{S2 Top-5} \\
+Rendement annuel & 24,3\,\% & 35,2\,\% & 17,4\,\% & 17,2\,\% \\
+Volatilité réalisée & 24,9\,\% & 34,0\,\% & 15,7\,\% & 16,4\,\% \\
+Ratio de Sharpe & 0,91 & 0,99 & \textbf{0,96} & 0,91 \\
+Perte maximale & $-$40,9\,\% & $-$48,4\,\% & \textbf{$-$22,6\,\%} & $-$26,9\,\% \\
+Exposition moyenne & 100\,\% & 100\,\% & 75\,\% & 56\,\% \\
+Rotation annuelle / coût & 135\,\% / 0,1\,\% & 1\,597\,\% / 1,6\,\% & 343\,\% / 0,3\,\% & 1\,113\,\% / 1,1\,\% \\
+\end{tabular}
+\end{center}
+\subsection{Comparaison santé : les chiffres à connaître}
+\begin{center}\small
+\rowcolors{2}{white}{rowgrey}
+\begin{tabular}{@{}lrrrrr@{}}
+\rowcolor{navy}\color{white}\textbf{2016 -- nov. 2026} & \color{white}\textbf{S1 tech} & \color{white}\textbf{S2 tech} & \color{white}\textbf{S1 santé} & \color{white}\textbf{S2 santé} & \color{white}\textbf{IHI} \\
+Rendement annuel & 24,3\,\% & 17,4\,\% & 12,9\,\% & 9,1\,\% & 10,4\,\% \\
+Volatilité réalisée & 24,9\,\% & 15,7\,\% & 20,7\,\% & 15,1\,\% & 20,0\,\% \\
+Ratio de Sharpe & 0,91 & \textbf{0,96} & 0,58 & \textbf{0,50} & 0,48 \\
+Perte maximale & $-$40,9\,\% & $-$22,6\,\% & $-$35,1\,\% & $-$25,0\,\% & $-$33,2\,\% \\
+Krach Covid & $-$27,3\,\% & $-$13,0\,\% & $-$34,5\,\% & $-$17,2\,\% & $-$32,5\,\% \\
+Rebond fin 2020 & +83\,\% & +27\,\% & +78\,\% & +24\,\% & -- \\
+Exposition moyenne & 100\,\% & 75\,\% & 100\,\% & 83\,\% & 100\,\% \\
+\end{tabular}
+\end{center}
+Les 14 titres santé : ABT, MDT, SYK, BDX, BSX, ISRG, ZBH, BAX, EW, IDXX, RMD, TFX, STE,
+DXCM. Sept leaders de 2015 manquent car ils ont été rachetés ou retirés de la cote (St.
+Jude, Bard, Varian, Hill-Rom, Abiomed, Hologic, Masimo). Corrélation quotidienne entre les
+deux paniers : 0,65.
+
+\textbf{Règles de pondération du Top-5 (à savoir expliquer) :}
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=1.5em]
+\item Poids proportionnel au momentum : $w_i = m_i / \sum m_j$ sur les 5 titres. Exemple :
+momentums de 60, 40, 40, 30 et 30\,\% $\Rightarrow$ 30, 20, 20, 15 et 15\,\%.
+\item Plafond de 40\,\% par titre ; l'excédent est redistribué aux autres au prorata.
+Le plafond joue dans 14\,\% des semaines.
+\item Si un des 5 a un momentum négatif ou nul (6,7\,\% des semaines, surtout 2022), poids
+égaux de 20\,\%.
+\end{enumerate}
+En moyenne, la plus grosse ligne pèse 31\,\% et la plus petite 13\,\%.
+Titres les plus souvent dans le Top-5 : NVDA (58\,\% des semaines), MU, AVGO, AMAT
+(environ 40\,\% chacun). Le Top-5 change dans 61\,\% des semaines.
+
+% ------------------------------------------------------------------
+\section{Répartition du pitch (proposition, à valider ensemble)}
+Environ 2 min 30 par personne. Les titres de slides disent déjà le message : il suffit de
+l'expliquer, pas de lire la slide.
+
+\subsection{Fatima Ezzahra El Mouden \textendash{} slides 1 à 4 \textendash{} le problème et le cadre}
+\begin{itemize}
+\item \slide{Slide 2.} La tech a rapporté 24\,\% par an, mais avec une perte de $-$41\,\%.
+Un investisseur qui vend au plus bas ne touche jamais ce rendement. Poser la question.
+\item \slide{Slide 3.} Client : banques privées, family offices, gérants multi-actifs.
+Horizon 5 ans et plus. On leur vend un \emph{budget de risque} de 15\,\%, pas une
+promesse de battre l'indice.
+\item \slide{Slide 4.} 20 plus grosses tech US fin 2015. Insister sur le biais du
+survivant : on garde les perdants (Intel, IBM, Cisco), on n'ajoute pas les gagnants
+d'après (AMD, Tesla, Palantir).
+\end{itemize}
+
+\subsection{Fatima Zohra El Ayadi \textendash{} slides 5 à 7 \textendash{} la méthode}
+\begin{itemize}
+\item \slide{Slide 5.} Expliquer la formule avec l'exemple du tableau : volatilité 30\,\%
+$\Rightarrow$ 50\,\% investi. Citer Moreira \& Muir.
+\item \slide{Slide 6.} Les 3 stratégies. Puis les règles du backtest : décision au
+vendredi soir, rendement à partir du lundi (pas de biais d'anticipation), poids qui
+dérivent, 10\,bp de frais.
+\item \slide{Slide 7.} Contraintes : pas de levier, 5\,\% max par titre, liquidité
+largement suffisante, rotation et coûts sous le budget.
+\end{itemize}
+
+\subsection{Reda Salhi \textendash{} slides 8 à 12 \textendash{} les résultats tech}
+\begin{itemize}
+\item \slide{Slide 8.} Courbes plus régulières. La conditionnelle (S3) finit au-dessus du
+Nasdaq-100, S2 un peu en dessous mais avec beaucoup moins de risque.
+\item \slide{Slide 9.} Message clé : 15,7\,\% de volatilité réalisée pour une cible de
+15\,\%, donc la promesse est tenue. Sharpe 0,96 contre 0,76, perte max $-$23\,\% contre
+$-$35\,\%.
+\item \slide{Slide 10.} Montrer le graphique : l'exposition tombe à 15\,\% en mars 2020, vers
+30\,\% en 2022, 38\,\% en avril 2025.
+\item \slide{Slide 11.} Pertes environ divisées par deux. Dire tout de suite le coût : on
+rate une partie du rebond (+76\,\% contre +110\,\%).
+\item \slide{Slide 12.} Variante Top-5, pondérée par le momentum. Message :
+choisir et surpondérer les meilleurs titres ajoute du rendement \emph{et} du risque ; une
+fois le risque ramené à 15\,\%, il ne reste rien (Sharpe 0,91 contre 0,96), mais 3 fois
+plus de transactions. Rester court : 30
+secondes, c'est une piste testée.
+\end{itemize}
+
+\subsection{Aymane El Yousfi \textendash{} slides 13 à 16 \textendash{} comparaison santé et conclusion}
+\begin{itemize}
+\item \slide{Slide 13.} Mêmes règles sur l'équipement médical : la cible de 15\,\% est
+tenue (15,1\,\%), mais le Sharpe baisse (0,50 contre 0,58). Montrer le graphique : à droite,
+le carré S2 santé est sous la droite cash--S1, le rond S2 tech au-dessus.
+\item \slide{Slide 14.} Expliquer pourquoi avec les trois cas : tech 2022 (longue baisse
+très volatile, la méthode marche), santé 2020 (krach de 5 semaines puis rebond de +78\,\%
+qu'on rate), santé 2021--2026 (baisse lente et calme, le signal ne voit rien). Message :
+la méthode n'est pas universelle, elle convient à la tech.
+\item \slide{Slide 15.} Le résultat tech tient avec d'autres réglages (60 jours, EWMA, frais
+à 25\,bp). Présenter les limites nous-mêmes, avant que le jury le fasse.
+\item \slide{Slide 16.} Les trois chiffres, la phrase à retenir, et la recommandation :
+S2 (15\,\%) sur les 20 titres tech. Pas pour la santé, pas en Top-5.
+\end{itemize}
+Avec 16 slides en 10 minutes, il faut aller vite sur les slides 3, 6 et 7.
+
+% ------------------------------------------------------------------
+\section{Questions probables du jury}
+
+\q{Pourquoi ne pas simplement mettre 60\,\% en tech et 40\,\% en cash, en permanence ?}
+C'est la meilleure question, et on a la réponse (slide en annexe). Un mélange fixe à
+62\,\% a la même volatilité que S2 (15,4\,\%), mais un Sharpe de 0,90 contre 0,96, une
+perte max de $-$26,9\,\% contre $-$22,6\,\%, et $-$17,6\,\% pendant le Covid contre
+$-$13,0\,\%. Le \emph{timing} de l'exposition apporte donc quelque chose.
+
+\q{Le Sharpe passe seulement de 0,91 à 0,96. Ça vaut le coup ?}
+Oui, mais pour le risque, pas pour le rendement. Le vrai gain, c'est la perte maximale
+divisée par presque deux. Cohérent avec la littérature : les gains de Moreira \& Muir
+sont plus faibles hors échantillon (Cederburg et al., 2020).
+
+\q{Pourquoi la volatilité réalisée est 15,7\,\% et pas exactement 15\,\% ?}
+On estime la volatilité avec du retard (20 jours passés) et on ne rééquilibre qu'une fois
+par semaine. Lors d'un choc soudain (Covid), on est encore trop exposé quelques jours.
+
+\q{Comment être sûr qu'il n'y a pas de biais d'anticipation (look-ahead) ?}
+La décision est prise avec les prix jusqu'au vendredi soir, et le nouveau portefeuille
+ne gagne qu'à partir du jour suivant. Le seuil de S3 utilise uniquement le passé.
+
+\q{Votre panier bat le Nasdaq-100. N'est-ce pas grâce à Nvidia ?}
+En partie, oui, et on le dit dans les limites. Nvidia et Broadcom étaient bien dans le
+top 20 fin 2015, ce n'est pas de la triche, mais ce sont des gagnants exceptionnels.
+Notre argument principal ne dépend pas de ça : on compare S2 au panier S1, qui contient
+les mêmes titres.
+
+\q{Pourquoi pas de levier ?}
+Choix de simplicité et de client : pas de coût d'emprunt, pas de risque de levier. C'est
+la première extension prévue (jusqu'à 1,5$\times$ quand les marchés sont calmes).
+
+\q{La tracking error de 11,5\,\% n'est-elle pas trop élevée ?}
+Le mandat est un budget de risque absolu, pas une gestion indicielle. Le Nasdaq-100 sert
+de point de comparaison, pas d'objectif.
+
+\q{Pourquoi 20 jours, pourquoi chaque semaine ?}
+20 jours réagit vite aux chocs. Avec 60 jours, on a moins de rotation (180\,\% au lieu de
+343\,\%) mais un Sharpe un peu plus bas (0,88). Hebdomadaire : bon compromis entre
+réactivité et frais.
+
+\q{Pourquoi des poids égaux ?}
+Éviter la concentration : dans le Nasdaq-100, quelques titres pèsent très lourd. Les
+poids égaux limitent chaque titre à 5\,\%. Les poids en inverse de la volatilité sont une
+extension possible.
+
+\q{Pourquoi ne pas simplement garder les meilleurs titres ?}
+On l'a testé (slide 12) : chaque vendredi, les 5 meilleurs sur 6 mois parmi les 20,
+pondérés par leur momentum. En achat-conservation, ça rapporte plus (35\,\% par an contre
+24\,\%), mais avec plus de risque (perte max $-$48\,\%). Une fois le risque ramené à
+15\,\%, le Sharpe baisse (0,91 contre 0,96). Le momentum se retourne aussi en retard : le
+Top-5 a perdu plus en 2022 ($-$44\,\% contre $-$37\,\%) et en août 2024 ($-$26\,\% contre
+$-$15\,\%).
+
+\q{Pourquoi pondérer par le momentum et pas à poids égal ?}
+Pour donner plus de poids aux titres dont la tendance est la plus forte. Ça augmente le
+rendement en achat-conservation (35\,\% contre 31\,\% à poids égal), mais une fois la
+volatilité ciblée, les deux donnent le même Sharpe (0,91). Sans plafond de 40\,\% : 0,91
+aussi. Le résultat ne dépend donc pas de la règle de pondération.
+
+\q{Pourquoi un plafond à 40\,\% ?}
+Sans plafond, un seul titre dépasse 50\,\% du panier dans 8\,\% des semaines. Le plafond
+limite la dépendance à un seul titre. On redistribue l'excédent au prorata, comme dans
+les règles des indices plafonnés.
+
+\q{Le Top-5 avec 3 mois de momentum fait mieux, non ?}
+Un peu (Sharpe 0,97), mais la rotation monte à 1\,524\,\% par an. Le meilleur réglage
+est le momentum 12-1 mois (Sharpe 1,00, rotation 860\,\%). Avec des frais à 25\,bp, le
+Top-5 de base tombe à 0,81. Le résultat dépend trop des frais et du réglage pour être
+recommandé. Avec 10 titres au lieu de 5 : 0,99 ; avec 3 : 0,80. Plus on concentre, moins
+c'est bon.
+
+\q{Le Top-5 respecte-t-il vos contraintes ?}
+Non, sur trois points : jusqu'à 40\,\% par titre (limite 5\,\%), rotation de 1\,113\,\%
+(budget 400\,\%), et liquidité (un fonds de 500\,M\$ avec PYPL au plafond représenterait
+24\,\% de ses échanges quotidiens ; capacité d'environ 100\,M\$). C'est aussi pour ça qu'on ne le recommande pas.
+
+\q{Pourquoi refaire la sélection chaque semaine ?}
+Pour garder le même calendrier que l'exposition. C'est ce qui crée la rotation : la
+piste suivante est de refaire la sélection une fois par mois seulement.
+
+\q{Pourquoi le ciblage de volatilité marche en tech et pas en santé ?}
+Parce que la méthode ne réagit qu'à la volatilité. En tech, la grosse baisse (2022) a duré
+des mois avec une volatilité élevée : on était sous-exposé pendant presque toute la chute.
+En santé, la plus grosse perte en achat-conservation est le Covid : 5 semaines de chute,
+puis un rebond de +78\,\% jusqu'à fin 2020, pendant lequel on était encore sous-exposé
+(+24\,\% seulement). Ensuite, la santé a baissé lentement de 2021 à 2026 avec une
+volatilité normale : le signal ne voit rien. La perte max de S2 santé ($-$25\,\%) vient de
+cette baisse lente.
+
+\q{Et un mélange fixe en santé ?}
+Un mélange fixe à 72\,\% d'actions (même volatilité que S2 santé) fait mieux : Sharpe
+0,58 contre 0,50. C'est l'inverse de la tech, où le mélange fixe fait moins bien (0,90
+contre 0,96). C'est la preuve que le \emph{timing} n'apporte de la valeur qu'en tech.
+
+\q{Pourquoi seulement 14 titres en santé ? Il manque des valeurs.}
+Sept des plus grosses sociétés d'équipement médical de 2015 ont été rachetées ou retirées
+de la cote (St.\ Jude par Abbott, Bard par Becton Dickinson, Varian par Siemens,
+Hill-Rom, Abiomed, Hologic, Masimo). Yahoo Finance n'a plus leur historique. C'est un
+biais du survivant qu'on assume ; comme la plupart ont été rachetées avec une prime, il
+sous-estime plutôt le rendement du panier santé.
+
+\q{Le panier santé respecte-t-il vos contraintes ?}
+Pas toutes : avec 14 titres, chaque ligne pèse 7,1\,\% (limite 5\,\%), et le titre le
+moins liquide (Teleflex, environ 97\,M\$ échangés par jour) limite la taille du fonds à
+environ 70\,M\$. La rotation (298\,\%) et les coûts (0,3\,\%) sont dans le budget.
+
+\q{Pourquoi IHI comme indice de référence santé ?}
+C'est l'ETF iShares U.S. Medical Devices, le plus proche de notre secteur, avec un
+historique complet depuis 2013. Le panier santé fait 12,9\,\% par an contre 10,4\,\% pour
+IHI.
+
+% ------------------------------------------------------------------
+\section{Les limites à assumer}
+\begin{itemize}
+\item Univers fixe, jamais revu entre 2016 et 2026.
+\item Gain de Sharpe modeste : l'argument est la maîtrise des pertes.
+\item On rate une partie des rebonds après un krach.
+\item Pas de levier : la stratégie ne peut que réduire le risque.
+\item Liquidité vérifiée avec les volumes récents, pas ceux de 2016.
+\item Panier santé : 7 titres rachetés manquants, 7,1\,\% par titre, capacité d'environ
+70\,M\$.
+\item Variante Top-5 : très concentrée (jusqu'à 40\,\% par titre, surtout des
+semi-conducteurs), sensible aux frais, hors contraintes.
+\end{itemize}
+
+\begin{attention}
+\textbf{\color{warn}À faire avant le 9 janvier}
+\begin{itemize}
+\item \textbf{Vérifier la liste des 20 titres} avec une vraie liste de fin 2015 (Nasdaq-100
+ou S\&P 500 secteur tech, par capitalisation). Si un titre change, relancer le code et
+mettre à jour les chiffres.
+\item Valider la répartition des slides et faire au moins une répétition chronométrée
+(10 minutes, c'est court).
+\item Chacun relit la section 5 : toute l'équipe doit pouvoir répondre, y compris sur la
+santé.
+\end{itemize}
+\end{attention}
+
+% ------------------------------------------------------------------
+\section{Les fichiers du projet}
+{\sloppy
+\begin{itemize}
+\item \texttt{run\_backtest.py} : lance tout (\texttt{python3 run\_backtest.py}, ajouter
+\texttt{-{}-refresh} pour retélécharger les prix).
+\item \texttt{voltarget/config.py} : tous les paramètres (liste des titres, cibles, frais,
+épisodes, et pour le Top-5 : \texttt{N\_SELECT}, \texttt{MOMENTUM\_WINDOW},
+\texttt{TOP\_WEIGHTING}, \texttt{MAX\_WEIGHT}).
+\item Les graphiques santé finissent par \texttt{\_health.png} ; la comparaison est
+\texttt{07\_tech\_vs\_health.png} et \texttt{08\_exposure\_tech\_vs\_health.png}. Les
+onglets « Health » de l'Excel donnent tous les chiffres santé. La liste des titres santé
+est \texttt{HEALTH\_UNIVERSE} dans \texttt{config.py}.
+\item Les graphiques Top-5 finissent par \texttt{\_top5.png} ; la comparaison est
+\texttt{06\_top5\_vs\_20\_stocks.png}. L'onglet « Top-5 holdings » de l'Excel donne les 5
+titres détenus chaque semaine avec leur poids.
+\item \texttt{output/results.xlsx} : tous les tableaux ; \texttt{output/figures/} : les
+graphiques.
+\item \texttt{report/report.pdf} : le rapport écrit ; \texttt{presentation/presentation.pdf} :
+les slides.
+\end{itemize}
+}
+Les chiffres dans le rapport et les slides sont écrits à la main : si on relance le code
+avec d'autres paramètres, il faut les mettre à jour dans les fichiers \texttt{.tex}.
+
+\end{document}
