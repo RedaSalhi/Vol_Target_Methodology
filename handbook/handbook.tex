@@ -1,0 +1,1395 @@
+\documentclass[11pt,a4paper,oneside]{report}
+% Compile with XeLaTeX (latexmkrc sets $pdf_mode = 5)
+\usepackage[a4paper,top=2.6cm,bottom=2.4cm,left=2.5cm,right=2.5cm,headheight=14pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{Avenir Next}[BoldFont={Avenir Next Demi Bold}, BoldItalicFont={Avenir Next Demi Bold Italic}]
+\newfontfamily\heavy{Avenir Next Heavy}
+\newfontfamily\demi{Avenir Next Demi Bold}
+\newfontfamily\medium{Avenir Next Medium}
+\usepackage{amsmath,amssymb,xcolor,graphicx,booktabs,array,longtable,tikz,colortbl,microtype,enumitem,float,needspace}
+\usepackage[most]{tcolorbox}
+\usepackage[font=small,labelformat=empty]{caption}
+\usepackage{titlesec,titletoc,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.misc}
+\graphicspath{{../output/figures/}}
+
+% ------------------------------------------------------------------ brand
+\definecolor{ink}{HTML}{0B1E3F}
+\definecolor{ink2}{HTML}{5B6678}
+\definecolor{accent}{HTML}{F47230}
+\definecolor{paper}{HTML}{F4F6FA}
+\definecolor{inksoft}{HTML}{1C3260}
+\definecolor{line}{HTML}{DCE1EA}
+\definecolor{sky}{HTML}{257DE0}
+\definecolor{aqua}{HTML}{00B894}
+\definecolor{sand}{HTML}{F2A600}
+\definecolor{rose}{HTML}{EE7FAC}
+\input{../assets/equilibre_brand.tex}
+\color{ink}
+\linespread{1.12}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.3em}
+\setlist[itemize]{label={\color{accent}\rule[0.25ex]{0.7ex}{0.7ex}}}
+\renewcommand{\arraystretch}{1.22}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% chapter openers: a photo band across the top of the page.  \chapterphoto{name} before \chapter
+\newcommand{\chapimg}{silicon_valley}
+\newcommand{\chapterphoto}[1]{\renewcommand{\chapimg}{#1}}
+\newcommand{\chapband}{\vbox to 0pt{\hbox{\begin{tikzpicture}[remember picture,overlay]
+  \node[inner sep=0,anchor=north west] at (current page.north west) {\eqphoto{\paperwidth}{4.6cm}{\chapimg}};
+  \fill[ink,opacity=0.30] (current page.north west) rectangle ([yshift=-4.6cm]current page.north east);
+  \fill[ink,path fading=eqfaderight] ([xshift=-0.3pt]current page.north west) rectangle ([xshift=9cm,yshift=-4.6cm]current page.north west);
+  \fill[accent] ([yshift=-4.6cm]current page.north west) rectangle ([yshift=-4.72cm]current page.north east);
+  \node[anchor=north west,inner sep=0] at ([xshift=2.5cm,yshift=-1.2cm]current page.north west) {\eqlogo[white]{0.55cm}};
+  \node[anchor=north east,text=white,font=\footnotesize\demi] at ([xshift=-2.5cm,yshift=-1.25cm]current page.north east) {INDEX HANDBOOK};
+  \end{tikzpicture}}\vss}\nointerlineskip}
+% headings
+\titleformat{\chapter}[display]{\chapband\color{ink}}
+  {\heavy\fontsize{40}{40}\selectfont\color{accent}\thechapter}
+  {4pt}{\demi\fontsize{24}{28}\selectfont}[\vspace{4pt}{\color{accent}\rule{2cm}{2pt}}]
+\titleformat{name=\chapter,numberless}[display]{\chapband\color{ink}}{}{0pt}{\demi\fontsize{24}{28}\selectfont}[\vspace{4pt}{\color{accent}\rule{2cm}{2pt}}]
+\titlespacing*{\chapter}{0pt}{2.3cm}{22pt}
+\titleformat{\section}{\demi\Large\color{ink}}{\color{accent}\thesection}{0.7em}{}
+\titleformat{\subsection}{\demi\large\color{ink}}{\color{ink2}\thesubsection}{0.7em}{}
+\titleformat{\paragraph}[runin]{\demi\color{ink}}{}{0pt}{}[.]
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\titlespacing*{\subsection}{0pt}{12pt}{4pt}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{1}
+
+% header and footer
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\footnotesize\color{ink2}\demi Equilibre US Tech Risk Control 5.5\% Index \;·\; \color{ink2}\normalfont Index Handbook}
+\fancyhead[R]{\footnotesize\color{ink2}\leftmark}
+\fancyfoot[R]{\footnotesize\color{ink2}\thepage}
+\fancyfoot[L]{\scriptsize\color{ink2}Version 1.0 \;·\; Data to 27 November 2026}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[R]{\footnotesize\color{ink2}\thepage}}
+
+% boxes
+\newtcolorbox{keybox}[1][]{enhanced,breakable,colback=paper,colframe=paper,boxrule=0pt,arc=2pt,
+  borderline west={3pt}{0pt}{accent},left=10pt,right=10pt,top=6pt,bottom=6pt,
+  fonttitle=\demi\color{ink},title={#1},coltitle=ink,attach title to upper={\par\vspace{2pt}}}
+\newtcolorbox{rulebox}[1][]{enhanced,breakable,colback=white,colframe=ink,boxrule=0.6pt,arc=2pt,
+  left=10pt,right=10pt,top=6pt,bottom=6pt,title={#1},fonttitle=\demi\small,colbacktitle=ink,coltitle=white}
+\newcommand{\kpi}[3]{\begin{minipage}[t]{0.23\linewidth}{\heavy\fontsize{22}{24}\selectfont\color{#3}#1}\par\vspace{2pt}{\small\demi #2}\end{minipage}}
+\newcommand{\fig}[3][0.98]{\begin{figure}[H]\centering\includegraphics[width=#1\linewidth]{#2}\par\vspace{2pt}{\small\color{ink2}#3}\end{figure}}
+\newcommand{\muted}[1]{{\color{ink2}#1}}
+\newcommand{\Idx}{Equilibre Tech 5.5}
+
+\begin{document}
+
+% =================================================================== cover
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[ink] (current page.south west) rectangle (current page.north east);
+  \node[inner sep=0,anchor=north west] at (current page.north west) {\eqphoto[-0.1]{\paperwidth}{19cm}{manhattan_dusk}};
+  \fill[ink,opacity=0.58] (current page.north west) rectangle ([yshift=-19cm]current page.north east);
+  \fill[ink,path fading=eqfadeup] ([yshift=-19.05cm]current page.north west) rectangle ([yshift=-10cm]current page.north east);
+  \fill[ink,opacity=0.6,path fading=eqfaderight] (current page.north west) rectangle ([xshift=14cm,yshift=-19cm]current page.north west);
+  \node[anchor=south east,font=\heavy\fontsize{170}{170}\selectfont,text=inksoft] at ([xshift=-1cm,yshift=1.5cm]current page.south east) {5.5\%};
+  \node[anchor=north west,inner sep=0] at ([xshift=2.5cm,yshift=-1.4cm]current page.north west) {\eqlogo[white]{0.8cm}};
+  \fill[accent] ([xshift=2.5cm,yshift=-3cm]current page.north west) rectangle ++(1.6cm,0.14cm);
+  \node[anchor=north west,text=white,font=\small\demi] at ([xshift=2.5cm,yshift=-3.4cm]current page.north west) {INDEX HANDBOOK \;·\; VERSION 1.0 \;·\; DECEMBER 2026};
+  \node[anchor=north west,text width=15cm,align=left] at ([xshift=2.5cm,yshift=-4.6cm]current page.north west)
+    {{\demi\fontsize{36}{42}\selectfont\color{white}Equilibre US Tech\\Risk Control 5.5\% Index}\par\vspace{18pt}
+     {\Large\color{accent}\medium US tech growth under a 5.5\% volatility ceiling}\par\vspace{24pt}
+     {\large\color{white!80!ink}Rules, rationale, backtest, risks and use as the underlying of\\capital-protected barrier notes}};
+  \node[anchor=south west,text width=14cm,align=left,font=\small] at ([xshift=2.5cm,yshift=2.4cm]current page.south west)
+    {\color{white}Fatima Ezzahra El Mouden \;·\; Fatima Zohra El Ayadi \;·\; Reda Salhi \;·\; Aymane El Yousfi\\[4pt]
+     \color{white!65!ink}Portfolio Management, Part 4 \;·\; Pitch on 9 January 2027};
+  \foreach \ph/\c/\n [count=\i from 0] in {wafer/sky/Semiconductors,datacenter/aqua/Software,fiber/sand/Internet,circuit/rose/Hardware \& IT services}{
+    \node[inner sep=0,anchor=north west] at ([xshift=2.5cm+\i*4.1cm,yshift=-15.2cm]current page.north west) {\eqphoto{3.8cm}{2.4cm}{\ph}};
+    \fill[\c] ([xshift=2.5cm+\i*4.1cm,yshift=-17.6cm]current page.north west) rectangle ++(3.8cm,-0.1cm);
+    \node[anchor=north west,inner sep=0,text=white,font=\footnotesize\demi] at ([xshift=2.5cm+\i*4.1cm,yshift=-17.9cm]current page.north west) {\n};
+  }
+\end{tikzpicture}
+\end{titlepage}
+
+% =================================================================== about
+\thispagestyle{plain}
+\vspace*{1cm}
+{\demi\Large About this handbook}\par\vspace{6pt}
+This handbook is the reference document of the Equilibre US Tech Risk Control 5.5\% Index (``the index'', short name \Idx). It has three jobs:
+\begin{enumerate}[leftmargin=1.6em]
+\item \textbf{Rulebook.} Chapters 3 to 6 state every rule needed to calculate the index from public data, with formulas, an algorithm and a worked example. Anyone with the same data should get the same index level to the last decimal.
+\item \textbf{Evidence.} Chapters 7 to 13 report an eleven-year backtest (January 2016 to November 2026): performance, how well the volatility ceiling held, allocation, crisis behaviour, comparisons and robustness tests.
+\item \textbf{Purpose.} Chapters 2 and 14 explain why a 5.5\% volatility index on US technology is worth building: it is the underlying that makes a capital-protected barrier note on tech work.
+\end{enumerate}
+Chapter 15 lists the risks and limits, and the appendices define every metric and term.
+
+\vspace{10pt}
+{\demi\Large How to read the numbers}\par\vspace{6pt}
+\begin{itemize}
+\item All returns are in US dollars, total return (dividends reinvested), \textbf{net of the index's 10 bp trading cost} and before any product fee.
+\item ``A year'' means compounded annual growth rate (CAGR). Volatility is the annualised standard deviation of daily returns ($\sqrt{252}\times$ daily).
+\item The backtest runs from 4 January 2016 to 27 November 2026 (2,742 trading days). Data from January 2013 are used only to start the estimates.
+\item Every number in this document is produced by the project's Python code (\texttt{run\_backtest.py}) and stored in \texttt{output/results.xlsx}.
+\end{itemize}
+
+\vspace{10pt}
+{\demi\Large Important notice}\par\vspace{6pt}
+{\small\muted{This is an academic project. The index is not calculated or published by an index provider, and nothing here is an offer, a recommendation or investment advice. All performance is simulated: it applies today's rules to past data, which flatters any strategy because the rules were chosen after seeing that period. Simulated past performance is not a reliable indicator of future results. Company names are used only to identify index constituents.}}
+
+\tableofcontents
+
+% =================================================================== 1
+\chapterphoto{manhattan_day}
+\chapter{Executive summary}
+
+\section{The index in one paragraph}
+The Equilibre US Tech Risk Control 5.5\% Index invests in the 20 leading US technology companies, grouped into four sector sub-indices (Semiconductors, Software, Internet, Hardware \& IT services), and in 3-month US Treasury bills. Every Friday an algorithm sets the sector weights from the historical volatility of each sector and the historical correlation between them, so that each sector supplies the same share of risk. It then scales the whole equity position so that the expected volatility of the index is 5.5\% a year, and holds the rest in T-bills. When equity volatility spikes, the index systematically reduces its overall exposure and shifts a larger share to the risk-free asset, keeping total volatility near the 5.50\% ceiling.
+
+\section{Results, January 2016 to November 2026}
+\vspace{4pt}
+\kpi{7.5\%}{a year, net of costs}{accent}\hfill
+\kpi{5.6\%}{realised volatility}{ink}\hfill
+\kpi{$-$8.5\%}{worst fall}{ink}\hfill
+\kpi{0.92}{Sharpe ratio}{ink}
+\vspace{8pt}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}L{5.2cm}R{2.2cm}R{2.2cm}R{2.2cm}@{}}
+\toprule
+& \textbf{\color{accent}\Idx} & Nasdaq-100 & US Tech 20 \\
+\midrule
+Return a year (CAGR) & 7.5\% & 18.4\% & 25.5\% \\
+Volatility & 5.6\% & 22.5\% & 25.0\% \\
+Sharpe ratio & 0.92 & 0.76 & 0.94 \\
+Maximum drawdown & $-$8.5\% & $-$35.1\% & $-$40.7\% \\
+Worst month & $-$4.0\% & $-$13.6\% & $-$15.3\% \\
+Losing calendar years & 1 of 10 & 2 of 10 & 1 of 10 \\
+\$100 in January 2016 became & \$220 & \$628 & \$1,179 \\
+\bottomrule
+\end{tabular}
+\caption*{\small\muted{US Tech 20: the same 20 stocks, equal weight, always fully invested. Nasdaq-100: the QQQ ETF, total return.}}
+\end{table}
+
+\section{Five findings}
+\begin{enumerate}[leftmargin=1.6em]
+\item \textbf{The ceiling held.} Realised volatility was 5.6\% over the whole period and between 4.8\% and 6.4\% in every calendar year, while Nasdaq-100 volatility ranged from 10\% to 36\% by year. Two thirds of all 3-month windows had a volatility between 4.5\% and 6.5\%.
+\item \textbf{Crashes were absorbed.} In the COVID crash the index lost 5.3\% (Nasdaq-100: $-$27.2\%). In the 2022 tech bear market it lost 6.4\% ($-$34.7\%). Exposure had already fallen to between 6\% and 20\% by the time the worst days came.
+\item \textbf{Upside is limited by design.} The index earned 7.5\% a year against 18.4\% for the Nasdaq-100. It holds 29\% in equities on average. Its job is to deliver tech returns per unit of risk, not tech returns.
+\item \textbf{The return per unit of risk is good, not magic.} The Sharpe ratio of 0.92 beats the Nasdaq-100 (0.76) but equals a fixed tech/T-bill mix chosen with hindsight to have the same volatility. What the rules add is a volatility that can be \emph{promised in advance}: the fixed mix ran from 2.9\% to 8.6\% a year.
+\item \textbf{It makes barrier notes work.} A 2-year capital-protected twin win (call up-and-out at $+20\%$, put down-and-out at $-7\%$), priced by Monte Carlo at 4.15\% rates, offers \textbf{210\%} of the move in either direction. Issued monthly since 2016, it paid more than the capital in \textbf{85\%} of cases (7.4\% a year on average); the same note on the Nasdaq-100 paid in 5\% of cases.
+\end{enumerate}
+
+\section{Recommendation}
+\begin{keybox}[We recommend]
+Launching \Idx{} as the underlying of a 2-year, 100\%-capital-protected twin win distributed through life-insurance unit-linked funds and private banks, after three steps: (1) publish the rulebook and a daily index level; (2) add an annual review of the 20 constituents; (3) obtain dealer prices for the barrier options to confirm the 7\% pricing volatility and the 210\% participation.
+\end{keybox}
+
+% =================================================================== 2
+\chapterphoto{nyse_floor}
+\chapter{Why this index exists}
+
+\section{The tech dilemma}
+US technology has been the best-performing part of the world equity market for a decade. A dollar in the Nasdaq-100 at the start of 2016 was worth 6.3 dollars in November 2026, an 18.4\% annual return. Yet most savers do not own it in size, and those who do often sell at the wrong time. The reason is not the average return but the path:
+\begin{itemize}
+\item \textbf{Large falls.} The Nasdaq-100 fell 35\% between December 2021 and November 2022 and needed until December 2023 to recover. It fell 29\% in four weeks in early 2020 and 23\% in seven weeks in early 2025.
+\item \textbf{Unstable risk.} Its 3-month volatility moved between 7\% and 60\%. A saver cannot know in advance whether they are buying a 15\%-volatility asset or a 45\%-volatility asset.
+\item \textbf{Concentration.} A handful of companies dominate the index, and in a sell-off they fall together: the average correlation between our four tech sectors rose from 0.45 in calm markets to 0.94 in March 2020.
+\end{itemize}
+
+Cautious savers express their risk budget as a volatility. French balanced and cautious funds, and most risk-profiled discretionary mandates, sit between 3\% and 8\% of volatility. The question behind this index is therefore precise: \emph{can we deliver exposure to US tech inside a 5\% to 6\% volatility envelope, and keep it there whatever the market does?}
+
+\section{Volatility targeting: the idea}
+Volatility targeting scales a risky position by the inverse of its recent volatility: invest more when markets are calm, less when they are turbulent. It rests on two empirical facts that hold across markets and decades:
+\begin{enumerate}[leftmargin=1.6em]
+\item \textbf{Volatility is persistent.} A volatile week is likely to be followed by another volatile week. Recent volatility is therefore a good forecast of near-term volatility, much better than recent returns are a forecast of returns.
+\item \textbf{High volatility is not paid for.} Periods of high volatility do not offer proportionally higher returns. Moreira and Muir (2017) show that scaling equity exposure by the inverse of recent variance raised the Sharpe ratio of the US market and of many factors. Harvey et al.\ (2018) find that volatility targeting reliably reduces extreme tail events and the volatility of volatility for equities, even when the Sharpe ratio gain is small.
+\end{enumerate}
+
+The second finding matters most for this index. We do not claim that volatility targeting raises returns. We claim that it produces \textbf{a stable and predictable volatility}, and that this stability has an economic value of its own when the index is used inside a protected product.
+
+\section{Risk-control indices in practice}
+Since about 2009, index providers and banks have published many ``risk control'' or ``volatility control'' indices: an equity index combined with cash, rebalanced so that its volatility stays at a fixed target, often 5\%, 10\% or 15\%. They have become standard underlyings for structured products and fixed indexed annuities because they solve a pricing problem: an option on an index with a stable volatility is cheaper to buy and easier to hedge than an option on a raw equity index.
+
+Our index follows that template but adds two features. First, instead of one equity index, it combines \textbf{four sector indices} and weights them by \textbf{equal risk contribution}, using their volatilities and their correlations. Second, its volatility estimate is the \textbf{larger} of a 20-day and a 60-day estimate, so it cuts exposure fast and rebuilds it slowly.
+
+\section{The stake: a protected barrier note on US tech}
+A capital-protected note is built from two pieces:
+\begin{itemize}
+\item a \textbf{zero-coupon bond} that grows back to 100\% of the capital at maturity; with a 2-year rate of 4.15\% it costs about 92.0\% of the capital today;
+\item \textbf{options} on an index, paid for with what is left once fees are deducted.
+\end{itemize}
+With a 2-year maturity the option budget is small (6.0), so the options must be cheap. Barrier options are: a call that is cancelled above $+20\%$ and a put that is cancelled below $-7\%$ together form a \emph{twin win}, which pays the saver a multiple of the move, up or down, as long as the index stays inside the corridor. Such a product only works if the corridor is rarely broken, that is, if the volatility of the underlying is low and stable. On the Nasdaq-100 (about 22\% volatility) the same note paid more than the capital in only 5\% of past issues; on an index held at 5.5\% it did so in 85\% of them (chapter 14).
+
+\begin{keybox}[The stake in one sentence]
+A 5.5\% ceiling turns US tech from an asset that cautious savers cannot hold into the engine of a product they can: capital guaranteed at maturity, with twice the move of the index while it stays in a corridor.
+\end{keybox}
+
+Three groups gain:
+\begin{itemize}
+\item \textbf{Savers} get exposure to the most dynamic sector of the economy with their capital protected at maturity.
+\item \textbf{Insurers and distributors} can offer a unit-linked fund on technology that fits a cautious risk profile, with a volatility they can state in the key information document.
+\item \textbf{The issuing bank} sells barrier options on an underlying whose volatility it can forecast, which keeps hedging costs and the risk of a hedging loss low.
+\end{itemize}
+
+\section{Why 5.5\%, why tech, why weekly}
+\paragraph{Why 5.5\%} The level sits in the middle of the cautious fund range (3--8\%), and it is low enough for a twin-win corridor of $-7\%$ / $+20\%$ to hold over two years in most cases (chapter 14) while still leaving 29\% in equities on average. A 5\% target would leave less equity; at higher volatility the barriers are touched more often and the notes pay less often.
+
+\paragraph{Why US tech} Because it is where savers' demand is and where the volatility problem is largest. A risk-control overlay on a low-volatility asset would change little; on tech it changes everything.
+
+\paragraph{Why four sectors} The sectors behave differently: semiconductors are cyclical and very volatile (32\% on average), hardware and IT services are steadier (19\%). Weighting them by equal risk prevents the most volatile sector from dominating the index's risk, and the correlations tell us how much diversification there really is at each date.
+
+\paragraph{Why weekly} Weekly rebalancing reacts within days to a volatility shock while keeping turnover moderate (132\% a year). Daily rebalancing would track the target slightly more closely (5.5\% realised volatility) but would trade 60\% more (chapter 13).
+
+% =================================================================== 3
+\chapterphoto{ticker}
+\chapter{The index at a glance}
+
+\section{Key facts}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}L{4.2cm}L{10.5cm}@{}}
+\toprule
+Name & Equilibre US Tech Risk Control 5.5\% Index \\
+Short name & \Idx \\
+Type & Rules-based risk-control index, total return \\
+Currency & US dollar \\
+Underlying indices & Four equal-weight sector sub-indices built from 20 US tech stocks, plus 3-month US T-bills \\
+Volatility target & 5.5\% a year (a ceiling, not a floor) \\
+Sector weighting & Equal risk contribution on a 60-day covariance matrix \\
+Volatility estimate & Larger of the 20-day and the 60-day volatility of the sector mix \\
+Exposure & $\min(100\%,\ 5.5\%/\hat\sigma)$; no leverage, no short positions \\
+Rebalancing & Weekly, at the close of the last trading day of the week \\
+Sub-index reset & Equal weights at the start of each calendar quarter \\
+Trading cost & 10 bp per unit of turnover, deducted from the index \\
+Base & 100 on 31 December 2015 \\
+Level on 27 Nov 2026 & 219.79 \\
+Versions & Total return (TR); excess return (ER) $=$ TR minus T-bill, used for options \\
+Data & Daily adjusted closing prices and the 13-week T-bill yield \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The algorithm in one picture}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[
+  stage/.style={fill=paper,rounded corners=3pt,text width=3.0cm,minimum height=2.9cm,align=left,inner sep=7pt,font=\small},
+  arr/.style={-{Stealth[length=6pt]},accent,line width=1.3pt}]
+\node[stage] (s1) {{\demi\color{accent}1  Sectors}\\[3pt]20 stocks in 4 equal-weight sector indices, reset each quarter};
+\node[stage,right=0.45cm of s1] (s2) {{\demi\color{accent}2  Risk model}\\[3pt]60-day covariance of the 4 sectors: volatilities and correlations};
+\node[stage,right=0.45cm of s2] (s3) {{\demi\color{accent}3  Equal risk}\\[3pt]relative weights $x$ so that each sector supplies 25\% of the risk};
+\node[stage,right=0.45cm of s3,fill=ink,text=white] (s4) {{\demi\color{accent}4  Ceiling}\\[3pt]$k=\min(1,\,5.5\%/\hat\sigma)$, weights $kx$, rest $1-k$ in T-bills};
+\draw[arr] (s1) -- (s2); \draw[arr] (s2) -- (s3); \draw[arr] (s3) -- (s4);
+\end{tikzpicture}
+\end{figure}
+
+\section{What the index is not}
+\begin{itemize}
+\item \textbf{Not a forecast.} No rule uses expected returns, valuations or momentum. The index only reacts to measured risk.
+\item \textbf{Not leveraged.} Equity weights never sum to more than 100\%. In very calm markets the index can stay below its 5.5\% target.
+\item \textbf{Not a guarantee.} The 5.5\% is a target for volatility, not a limit on losses. The index lost 8.5\% from peak to trough in 2022 and 6.1\% in three weeks in March 2020.
+\item \textbf{Not discretionary.} No committee chooses weights. Human decisions are limited to the annual constituent review and to disruption events (chapter 5).
+\end{itemize}
+
+% =================================================================== 4
+\chapterphoto{silicon_valley}
+\chapter{Universe and sector sub-indices}
+
+\section{Selection rule}
+The universe is the \textbf{20 largest US-listed technology and internet-platform companies by market capitalisation on 31 December 2015}, the last trading day before the backtest starts. The list was fixed using only what an investor knew on that date. Two consequences follow, both deliberate:
+\begin{itemize}
+\item Companies that later disappointed stay in: Intel, IBM, Cisco and Qualcomm all lagged the market over the following decade.
+\item Companies that later became giants but were small or unlisted in 2015 are left out: Advanced Micro Devices (then worth about \$2bn) and Palantir (listed only in 2020).
+\end{itemize}
+This limits \emph{survivorship bias}, the error of building a historical portfolio from today's winners. It does not remove all hindsight: the 2015 list includes Nvidia and Broadcom, which were already large but went on to multiply many times. Section 15.2 discusses what this does to the results.
+
+\section{Constituents}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}L{1.8cm}L{3.4cm}L{1.5cm}L{7.2cm}@{}}
+\toprule
+& Company & Ticker & Main business \\
+\midrule
+\multicolumn{4}{@{}l}{\demi\color{sky}Semiconductors (7)} \\
+\eqco[1.5cm]{NVDA}{0.36cm} & Nvidia & NVDA & Graphics and AI accelerator chips \\
+\eqco[1.5cm]{AVGO}{0.36cm} & Broadcom & AVGO & Networking chips, infrastructure software \\
+\eqco[1.5cm]{INTC}{0.36cm} & Intel & INTC & PC and server processors, foundry \\
+\eqco[1.5cm]{QCOM}{0.36cm} & Qualcomm & QCOM & Mobile chips and patent licensing \\
+\eqco[1.5cm]{TXN}{0.36cm} & Texas Instruments & TXN & Analog and embedded chips \\
+\eqco[1.5cm]{AMAT}{0.36cm} & Applied Materials & AMAT & Chip-making equipment \\
+\eqco[1.5cm]{MU}{0.36cm} & Micron & MU & Memory chips (DRAM, NAND) \\
+\multicolumn{4}{@{}l}{\demi\color{aqua}Software (4)} \\
+\eqco[1.5cm]{MSFT}{0.36cm} & Microsoft & MSFT & Operating systems, Office, Azure cloud \\
+\eqco[1.5cm]{ORCL}{0.36cm} & Oracle & ORCL & Databases, enterprise software, cloud \\
+\eqco[1.5cm]{ADBE}{0.36cm} & Adobe & ADBE & Creative and document software \\
+\eqco[1.5cm]{CRM}{0.36cm} & Salesforce & CRM & Customer-relationship software \\
+\multicolumn{4}{@{}l}{\demi\color{sand}Internet (5)} \\
+\eqco[1.5cm]{GOOGL}{0.36cm} & Alphabet & GOOGL & Search, YouTube, Google Cloud \\
+\eqco[1.5cm]{AMZN}{0.36cm} & Amazon & AMZN & E-commerce, AWS cloud \\
+\eqco[1.5cm]{META}{0.36cm} & Meta Platforms & META & Facebook, Instagram, WhatsApp \\
+\eqco[1.5cm]{NFLX}{0.36cm} & Netflix & NFLX & Streaming \\
+\eqco[1.5cm]{PYPL}{0.36cm} & PayPal & PYPL & Online payments \\
+\multicolumn{4}{@{}l}{\demi\color{rose}Hardware \& IT services (4)} \\
+\eqco[1.5cm]{AAPL}{0.36cm} & Apple & AAPL & iPhone, Mac, services \\
+\eqco[1.5cm]{CSCO}{0.36cm} & Cisco & CSCO & Networking equipment \\
+\eqco[1.5cm]{IBM}{0.36cm} & IBM & IBM & IT services, mainframes, software \\
+\eqco[1.5cm]{ACN}{0.36cm} & Accenture & ACN & Consulting and IT outsourcing \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Why four sectors}
+The four groups follow the usual split of the technology industry and have clearly different risk profiles over 2016--2026:
+
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}L{4.4cm}R{1.8cm}R{1.8cm}R{1.6cm}R{2.2cm}R{1.8cm}@{}}
+\toprule
+Sector sub-index & Return a year & Volatility & Sharpe & Max drawdown & Beta \\
+\midrule
+Semiconductors & 35.9\% & 35.0\% & 0.99 & $-$44.3\% & 1.34 \\
+Software & 15.1\% & 26.9\% & 0.57 & $-$45.4\% & 0.95 \\
+Internet & 19.2\% & 28.1\% & 0.68 & $-$58.7\% & 1.06 \\
+Hardware \& IT services & 18.4\% & 21.3\% & 0.79 & $-$33.5\% & 0.72 \\
+\midrule
+Nasdaq-100 & 18.4\% & 22.5\% & 0.76 & $-$35.1\% & 1.00 \\
+\bottomrule
+\end{tabular}
+\caption*{\small\muted{Equal-weight sub-indices, reset each quarter, January 2016 -- November 2026. Beta measured against the Nasdaq-100.}}
+\end{table}
+
+Their correlations over the whole period range from 0.60 to 0.73:
+
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}L{4.4cm}C{2.2cm}C{2.2cm}C{2.2cm}C{2.4cm}@{}}
+\toprule
+& Semis & Software & Internet & Hardware \& IT \\
+\midrule
+Semiconductors & 1.00 & 0.61 & 0.63 & 0.60 \\
+Software & 0.61 & 1.00 & 0.73 & 0.71 \\
+Internet & 0.63 & 0.73 & 1.00 & 0.63 \\
+Hardware \& IT services & 0.60 & 0.71 & 0.63 & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These correlations are high but well below one, so the choice of sector weights matters. They also move a lot through time (chapter 10): from 0.05 to 0.94 on a 60-day window.
+
+\section{Sector sub-index calculation}
+Each sector sub-index $j$ is an equal-weight basket of its stocks, reset to equal weights at the start of each calendar quarter and left to drift in between. Let $s$ index the $n_j$ stocks of sector $j$ and $r_{s,t}$ be the total-return of stock $s$ on day $t$ (from adjusted closing prices). On the last trading day before a quarter starts, the weights are set to
+\[
+v_{s} = \frac{1}{n_j}\quad\text{for every stock } s \text{ of sector } j \text{ with a price on that day.}
+\]
+Each day, the sub-index return and the drifted weights are
+\[
+R_{j,t}=\sum_{s} v_{s,t-1}\,r_{s,t},\qquad v_{s,t}=v_{s,t-1}\,\frac{1+r_{s,t}}{1+R_{j,t}}.
+\]
+The turnover of the quarterly reset, $\sum_s |1/n_j - v_{s}|$, is charged to the index in proportion to the weight the index holds in that sector (section 5.8).
+
+\paragraph{Why equal weights inside a sector} Market-cap weights would make the index a bet on four or five mega-caps (Apple, Microsoft, Nvidia, Alphabet, Amazon). Equal weights spread the stock-specific risk and keep each name small in the index: at most 5.6\% even when the index was 74\% invested in April 2017, and about 1.5\% on average.
+
+\section{Data}
+\begin{itemize}
+\item \textbf{Stocks and Nasdaq-100.} Daily closing prices adjusted for splits and dividends (Yahoo Finance), 2 January 2013 to 27 November 2026. Adjusted prices make each daily return a total return.
+\item \textbf{Risk-free rate.} The 13-week US Treasury bill yield (\texttt{\^{}IRX}), quoted as an annual rate in percent, converted to a daily rate by $r_{f,t}=\text{IRX}_t/100/252$. Its average over the backtest was 2.3\%; it was 4.15\% at the end.
+\item \textbf{Calendar.} The US equity trading calendar (days on which the Nasdaq-100 ETF traded). A stock price missing on a trading day is carried forward for at most five days.
+\item \textbf{Warm-up.} The first estimates need 60 days of returns; data from 2013 ensure that every estimate on 31 December 2015 is complete.
+\end{itemize}
+
+% =================================================================== 5
+\chapterphoto{circuit}
+\chapter{Index methodology}
+
+This chapter is the rulebook. It defines the index completely.
+
+\section{Notation}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}L{2.2cm}L{12.4cm}@{}}
+\toprule
+$t$ & a trading day; $\tau$ a rebalancing day \\
+$R_{j,t}$ & daily return of sector sub-index $j\in\{1,\dots,4\}$ \\
+$r_{f,t}$ & daily T-bill return \\
+$\Sigma^{(L)}_\tau$ & annualised sample covariance matrix of the four sector returns over the $L$ days ending on $\tau$ \\
+$x_\tau$ & relative sector weights from the equal-risk step, $\sum_j x_{j,\tau}=1$ \\
+$\hat\sigma_\tau$ & ex-ante (expected) volatility of the sector mix $x_\tau$ \\
+$k_\tau$ & equity exposure, between 0 and 100\% \\
+$w_{j,\tau}=k_\tau x_{j,\tau}$ & target weight of sector $j$; $1-k_\tau$ is the T-bill weight \\
+$\sigma^\star=5.5\%$ & volatility target \\
+$c=0.10\%$ & trading cost per unit of turnover \\
+$I_t$ & index level, $I_{\text{31 Dec 2015}}=100$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Calendar}
+\begin{itemize}
+\item \textbf{Calculation days:} every US equity trading day.
+\item \textbf{Rebalancing days:} the last trading day of each calendar week (normally Friday; Thursday if Friday is a holiday).
+\item \textbf{Sub-index reset days:} the last trading day of each calendar quarter (weights take effect on the first day of the new quarter).
+\item \textbf{Timing:} on a rebalancing day $\tau$, all estimates use closing data up to and including $\tau$. The new weights are traded at the close of $\tau$ and earn returns from $\tau+1$. No rule ever uses information from after $\tau$.
+\end{itemize}
+
+\section{Step 1: covariance matrix}
+On each rebalancing day, compute the sample covariance matrix of the daily sector returns over the last $L$ days and annualise it:
+\[
+\Sigma^{(L)}_\tau = 252\times\frac{1}{L-1}\sum_{u=\tau-L+1}^{\tau}\big(R_u-\bar R\big)\big(R_u-\bar R\big)^{\top},
+\]
+where $R_u$ is the vector of the four sector returns on day $u$ and $\bar R$ their mean over the window. The diagonal holds the variances $\sigma_j^2$ and the off-diagonal terms $\rho_{ij}\sigma_i\sigma_j$, so the matrix contains both the volatility of each underlying index and the correlation between them. The base case uses $L=60$ days (about three months) for the weights.
+
+\section{Step 2: equal risk contribution}
+\subsection{Risk contributions}
+For a mix $x$ with volatility $\sigma(x)=\sqrt{x^{\top}\Sigma x}$, the risk contribution of sector $j$ is
+\[
+RC_j(x)=x_j\,\frac{\partial\sigma(x)}{\partial x_j}=\frac{x_j\,(\Sigma x)_j}{\sqrt{x^{\top}\Sigma x}},\qquad\sum_j RC_j(x)=\sigma(x).
+\]
+It is the part of the total volatility that comes from sector $j$, taking into account how $j$ moves with the others. Its share $RC_j/\sigma$ is what we call the \emph{risk share} of the sector.
+
+\subsection{The rule}
+The relative weights $x_\tau$ are the unique long-only weights, summing to one, for which every sector has the same risk share:
+\[
+\frac{x_j(\Sigma x)_j}{x^{\top}\Sigma x}=\frac14\qquad\text{for } j=1,\dots,4,\qquad x_j>0,\quad \sum_j x_j=1 .
+\]
+
+\subsection{Intuition}
+\begin{itemize}
+\item If all four sectors were uncorrelated, the rule would give weights proportional to $1/\sigma_j$: a sector twice as volatile gets half the weight.
+\item Correlation changes the answer. A sector that moves closely with the others adds more to total risk than its own volatility suggests and is cut further; a sector that diversifies gets more.
+\item The rule does not use returns. It gave the best sector of the decade (semiconductors, +36\% a year) the smallest average weight (19.5\%), because it was also the most volatile.
+\end{itemize}
+
+\subsection{Algorithm}
+The equal-risk weights solve the convex problem (Maillard, Roncalli and Teïletche, 2010; Spinu, 2013)
+\[
+\min_{y>0}\ \tfrac12\,y^{\top}\Sigma y-\sum_j b_j\ln y_j,\qquad b_j=\tfrac14,
+\]
+whose first-order condition is $y_j(\Sigma y)_j=b_j$, exactly ``each sector contributes the same''. The function is strictly convex, so the solution exists and is unique for any positive-definite $\Sigma$, whatever the signs of the correlations. Normalising $x=y/\sum_j y_j$ gives the weights. We solve it by cyclical coordinate descent: starting from $y_j=b_j/\sigma_j$, update each coordinate in turn with the closed-form root of its one-dimensional condition,
+\[
+y_j \leftarrow \frac{-c_j+\sqrt{c_j^2+4\,\Sigma_{jj}\,b_j}}{2\,\Sigma_{jj}},\qquad c_j=\sum_{i\neq j}\Sigma_{ji}\,y_i,
+\]
+until no weight moves by more than $10^{-12}$. Convergence takes a handful of sweeps for four assets.
+
+\begin{rulebox}[Pseudo-code of one rebalancing]
+\small\ttfamily
+Sigma60 = 252 * cov(sector\_returns[t-59 : t])\\
+x = erc\_weights(Sigma60)                 \# sums to 1, equal risk shares\\
+vol20 = sqrt(x' * (252 * cov(sector\_returns[t-19 : t])) * x)\\
+vol60 = sqrt(x' * Sigma60 * x)\\
+sigma\_hat = max(vol20, vol60)\\
+k = min(1.0, 0.055 / sigma\_hat)\\
+target\_weights = k * x;\quad tbill\_weight = 1 - k
+\end{rulebox}
+
+\subsection{A two-sector example}
+Take two sectors with volatilities 20\% and 40\% and correlation 0.5. Inverse-volatility weights are $2/3$ and $1/3$. Their risk contributions are $\tfrac23(\tfrac23\,0.04+\tfrac13\,0.04)=0.0267$ and $\tfrac13(\tfrac23\,0.04+\tfrac13\,0.16)=0.0267$: equal, as expected, because with two assets the equal-risk weights are always the inverse-volatility weights. With three or more sectors this is no longer true and correlations matter: the sector most correlated with the others is cut below its inverse-volatility weight.
+
+\section{Step 3: volatility estimate}
+The expected volatility of the mix $x_\tau$ is estimated twice, on a short and a long window, and the larger value is kept:
+\[
+\sigma^{(20)}_\tau=\sqrt{x_\tau^{\top}\Sigma^{(20)}_\tau x_\tau},\qquad
+\sigma^{(60)}_\tau=\sqrt{x_\tau^{\top}\Sigma^{(60)}_\tau x_\tau},\qquad
+\hat\sigma_\tau=\max\big(\sigma^{(20)}_\tau,\ \sigma^{(60)}_\tau\big).
+\]
+\paragraph{Why the maximum} When a shock starts, the 20-day estimate jumps first and the index cuts exposure within a week. When the shock fades, the 60-day estimate stays high for another two months, so exposure comes back gradually and the index does not buy back into a market that may fall again. Over the backtest the 20-day estimate was the binding one in 46\% of weeks.
+
+\section{Step 4: exposure and weights}
+\[
+k_\tau=\min\!\left(1,\ \frac{\sigma^\star}{\hat\sigma_\tau}\right),\qquad
+w_{j,\tau}=k_\tau\,x_{j,\tau},\qquad w_{\text{T-bill},\tau}=1-k_\tau .
+\]
+\begin{itemize}
+\item If the sector mix is expected to have 22\% volatility, the index holds $5.5/22=25\%$ in equities and 75\% in T-bills, so its expected volatility is $0.25\times22\%=5.5\%$.
+\item The cap at 100\% means no borrowing. It never bound in the backtest: the highest exposure was 74\% (April 2017). It would bind only if the sector mix had a volatility below 5.5\%.
+\item Because T-bills have almost no volatility, the volatility of the index is close to $k_\tau\hat\sigma_\tau=5.5\%$ whenever the estimate is accurate.
+\end{itemize}
+
+\section{Step 5: index level}
+Between rebalancing days the weights drift with prices. With $w_{j,t-1}$ the weight held at the close of $t-1$ (after any trade),
+\[
+G_t=\sum_{j=1}^4 w_{j,t-1}R_{j,t}+w_{\text{T-bill},t-1}\,r_{f,t},
+\qquad
+w_{j,t}^{\text{drift}}=w_{j,t-1}\frac{1+R_{j,t}}{1+G_t}.
+\]
+On a rebalancing day the weights are reset to their targets and the trading cost is deducted:
+\[
+TO_t=\sum_{j}\big|w_{j,t}^{\text{target}}-w_{j,t}^{\text{drift}}\big| + \sum_j w_{j,t}^{\text{drift}}\,TO^{\text{sub}}_{j,t},
+\qquad
+I_t=I_{t-1}\,(1+G_t)\,(1-c\,TO_t).
+\]
+The second term of $TO_t$ is the turnover generated inside the sector sub-indices on their quarterly reset day, scaled by the weight held in each sector. Moves into and out of T-bills are not counted separately: buying 10\% of equities with T-bills counts as 10\% of turnover.
+
+\section{Costs}
+A cost of 10 bp (0.10\%) of the amount traded is deducted at each rebalancing. For large US stocks the bid--ask spread is 1 to 3 bp and the market impact of a few million dollars is small, so 10 bp is a conservative all-in estimate for an index replicated through stocks or a total-return swap. Over the backtest the cost drag was 0.13\% a year; chapter 13 shows results for 0 and 25 bp.
+
+\section{Excess-return version}
+Options on the index are written on its excess-return (ER) version, which removes the T-bill rate:
+\[
+ER_t=ER_{t-1}\big(1+r^{\text{TR}}_t-r_{f,t}\big),\qquad ER_{\text{31 Dec 2015}}=100,
+\]
+where $r^{\text{TR}}_t=I_t/I_{t-1}-1$. The ER version has the same volatility as the TR version (5.55\% over the backtest) but no built-in interest return, which makes its forward price equal to its spot price and its options cheaper (chapter 14).
+
+\section{Market disruption and corrections}
+\begin{itemize}
+\item \textbf{Missing price.} If a stock does not trade on a day, its last price is used (return of zero) for up to five days. After five days the index committee decides a substitute price.
+\item \textbf{Market closure.} If US equity markets are closed on a scheduled rebalancing day, the rebalancing moves to the next trading day.
+\item \textbf{Corporate actions.} Splits and dividends are handled through adjusted prices. A merger or delisting removes the stock at its last price; its weight is spread equally over the remaining stocks of the same sector at the next quarterly reset.
+\item \textbf{Errors.} A published level found wrong within five trading days is corrected and republished; older errors are corrected only if they exceed 0.5\% of the level.
+\end{itemize}
+
+\section{Governance and review}
+\begin{itemize}
+\item \textbf{Annual review (proposed for the live index).} Each December, the 20 largest US technology and internet-platform companies by market capitalisation are selected and assigned to the four sectors. New constituents enter at the first quarterly reset of the year. The backtest keeps the 2015 list fixed so that it uses no later information.
+\item \textbf{Fixed parameters.} The 5.5\% target, the 20/60-day windows, the weekly calendar and the 10 bp cost are part of the rules and can change only after a public consultation.
+\item \textbf{Benchmark rules.} A live version used in products sold in the European Union would need an administrator authorised under the EU Benchmarks Regulation (2016/1011) and should follow the IOSCO Principles for Financial Benchmarks: published methodology, oversight function, complaints process and controls on data.
+\end{itemize}
+
+% =================================================================== 6
+\chapterphoto{datacenter}
+\chapter{Worked examples}
+
+This chapter replays three real rebalancing days with the numbers produced by the index engine.
+
+\section{A calm market: Friday 7 April 2017}
+\paragraph{Inputs} 60-day sector volatilities were low: semiconductors 14.7\%, software 8.7\%, internet 8.5\%, hardware \& IT services 9.1\%. The average pairwise correlation was 0.45.
+
+\paragraph{Equal risk} The algorithm returned
+\[
+x=(16.2\%,\ 28.7\%,\ 28.6\%,\ 26.5\%)
+\]
+for (Semiconductors, Software, Internet, Hardware \& IT). Semiconductors, the most volatile, received the smallest weight. Each sector supplies 25\% of the risk of this mix.
+
+\paragraph{Volatility} The mix had a 20-day volatility of 7.36\% and a 60-day volatility of 7.43\%, so $\hat\sigma=7.43\%$.
+
+\paragraph{Exposure} $k=\min(1,\ 5.5/7.43)=74.0\%$. Final weights: semiconductors 12.0\%, software 21.2\%, internet 21.2\%, hardware \& IT 19.6\%, T-bills 26.0\%. This was the highest equity exposure of the whole backtest.
+
+\section{A crash: Friday 20 March 2020}
+\paragraph{Inputs} Volatilities had exploded: semiconductors 70.5\%, software 60.8\%, internet 49.2\%, hardware \& IT 52.1\%. The average correlation was 0.94: the four sectors moved as one.
+
+\paragraph{Equal risk} $x=(20.4\%,\ 23.2\%,\ 28.8\%,\ 27.6\%)$. With all correlations near one, diversification is gone and the equal-risk weights are close to inverse-volatility weights.
+
+\paragraph{Volatility} The 20-day estimate was 93.5\% and the 60-day estimate 55.8\%. The 20-day value was kept: $\hat\sigma=93.5\%$.
+
+\paragraph{Exposure} $k=5.5/93.5=5.9\%$. Weights: 1.2\%, 1.4\%, 1.7\%, 1.6\%; T-bills 94.1\%. Five weeks earlier, on 14 February, exposure was still 32\%. It fell to 29\% on 21 February, 19\% on 28 February, 14\% on 6 March, 7\% on 13 March and 6\% on 20 March. The index therefore lived through the worst days of the crash (16 March: Nasdaq-100 $-$12.0\%) with about 7\% in equities, and lost 0.9\% that day.
+
+\section{Today: Friday 27 November 2026}
+\paragraph{Inputs} Semiconductor volatility had jumped to 59.6\% after a sharp autumn correction; software 29.8\%, internet 26.7\%, hardware \& IT 24.4\%. Average correlation 0.49.
+
+\paragraph{Equal risk} $x=(14.6\%,\ 23.9\%,\ 27.7\%,\ 33.8\%)$: semiconductors are cut well below their 19.5\% average share.
+
+\paragraph{Volatility} 20-day 35.6\%, 60-day 24.6\%; $\hat\sigma=35.6\%$.
+
+\paragraph{Exposure} $k=5.5/35.6=15.5\%$. Weights: 2.3\%, 3.7\%, 4.3\%, 5.2\%; T-bills 84.5\%. The index enters December 2026 defensively.
+
+\section{Summary of the three days}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}L{4.5cm}R{3.0cm}R{3.0cm}R{3.0cm}@{}}
+\toprule
+& 7 Apr 2017 & 20 Mar 2020 & 27 Nov 2026 \\
+\midrule
+Average correlation & 0.45 & 0.94 & 0.49 \\
+Semiconductor volatility & 14.7\% & 70.5\% & 59.6\% \\
+Relative weight of semiconductors & 16.2\% & 20.4\% & 14.6\% \\
+$\sigma^{(20)}$ / $\sigma^{(60)}$ & 7.4\% / 7.4\% & 93.5\% / 55.8\% & 35.6\% / 24.6\% \\
+Equity exposure $k$ & \textbf{74.0\%} & \textbf{5.9\%} & \textbf{15.5\%} \\
+T-bills & 26.0\% & 94.1\% & 84.5\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =================================================================== 7
+\chapterphoto{ticker}
+\chapter{Backtest design}
+
+\section{Period and data}
+The backtest starts on 4 January 2016 with the index at 100 on 31 December 2015 and ends on 27 November 2026: 10.9 years, 2,742 trading days and 569 weekly rebalancings. It covers a calm bull market (2016--2017), a late-2018 sell-off, the COVID crash and rebound (2020), the 2022 bear market driven by rising rates, the AI rally (2023--2024), the August 2024 carry-trade unwind, the April 2025 tariff shock and an autumn 2026 correction.
+
+\section{No look-ahead}
+Three rules make sure the backtest uses only information available at each date:
+\begin{enumerate}[leftmargin=1.6em]
+\item The constituent list is fixed with information of 31 December 2015.
+\item Every estimate on day $\tau$ uses returns up to and including the close of $\tau$; the resulting weights earn returns from $\tau+1$.
+\item Weights drift between rebalancing days; turnover and costs are measured against the drifted weights, not against last week's targets.
+\end{enumerate}
+
+\section{Comparison strategies}
+To judge what each part of the methodology contributes, the backtest runs four other strategies on the same data, with the same costs.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}L{3.4cm}L{11.2cm}@{}}
+\toprule
+\textbf{\color{accent}\Idx} & The index: four sectors, equal risk, 5.5\% ceiling, T-bills. \\
+Single signal 5.5\% & The 20 stocks in one equal-weight basket (reset quarterly), scaled by the same rule $k=\min(1,5.5\%/\max(\sigma^{(20)},\sigma^{(60)}))$. It shows what the four-sector, equal-risk step adds. \\
+Static mix & A constant share of the same basket (22.3\%), the rest in T-bills, rebalanced weekly. The share was chosen \emph{with hindsight} so that its realised volatility over 2016--2026 equals the index's. It shows what the dynamic rule adds. \\
+US Tech 20 & The basket, always 100\% invested: the raw underlying. \\
+Nasdaq-100 & The QQQ ETF, total return, no trading. The market reference. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Metrics}
+All metrics are defined in Appendix A. The Sharpe ratio uses the daily T-bill rate as the risk-free rate. Volatility uses daily returns. Drawdowns use daily index levels.
+
+% =================================================================== 8
+\chapterphoto{manhattan_dusk}
+\chapter{Performance}
+
+\section{Summary}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}L{4.6cm}R{1.9cm}R{1.8cm}R{1.6cm}R{1.8cm}R{1.8cm}@{}}
+\toprule
+& \textbf{\color{accent}Index} & Single signal & Static mix & US Tech 20 & Nasdaq-100 \\
+\midrule
+Return a year (CAGR) & \textbf{7.5\%} & 7.5\% & 7.5\% & 25.5\% & 18.4\% \\
+Volatility & \textbf{5.6\%} & 5.5\% & 5.6\% & 25.0\% & 22.5\% \\
+Sharpe ratio & \textbf{0.92} & 0.93 & 0.93 & 0.94 & 0.76 \\
+Sortino ratio & 1.18 & 1.20 & 1.21 & 1.24 & 0.98 \\
+Maximum drawdown & \textbf{$-$8.5\%} & $-$8.1\% & $-$9.7\% & $-$40.7\% & $-$35.1\% \\
+Calmar ratio & 0.89 & 0.93 & 0.78 & 0.62 & 0.52 \\
+Worst month & $-$4.0\% & $-$4.0\% & $-$3.5\% & $-$15.3\% & $-$13.6\% \\
+Best month & 4.5\% & 4.6\% & 4.7\% & 21.0\% & 15.7\% \\
+Positive months & 69\% & 68\% & 73\% & 66\% & 64\% \\
+Beta to Nasdaq-100 & 0.21 & 0.21 & 0.24 & 1.07 & 1.00 \\
+Tracking error to Nasdaq-100 & 18.0\% & 17.9\% & 17.2\% & 6.8\% & -- \\
+Average equity exposure & 29.2\% & 25.9\% & 22.3\% & 100\% & 100\% \\
+Turnover a year & 132\% & 107\% & 32\% & 42\% & -- \\
+Cost drag a year & 0.13\% & 0.11\% & 0.03\% & 0.04\% & -- \\
+\$100 became & \$220 & \$220 & \$221 & \$1,179 & \$628 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\fig{01_growth.png}{Growth of 100 invested on 31 December 2015, log scale, net of costs. The three 5.5\% strategies end within \$1 of each other.}
+
+\section{Reading the numbers}
+\paragraph{Return} The index compounded at 7.5\% a year, 5.2 points above T-bills (2.3\% on average). Most of that excess return came from equities held at about 29\%. For an asset with 5.5\% volatility, earning more than three times the T-bill rate is a strong result.
+
+\paragraph{Risk-adjusted return} The Sharpe ratio of 0.92 is 0.16 above the Nasdaq-100's 0.76. Part of the gain comes from the universe itself (the equal-weight US Tech 20 basket had 0.94), part from avoiding the most volatile periods.
+
+\paragraph{Downside} The worst peak-to-trough fall was 8.5\%, a quarter of the Nasdaq-100's 35.1\%. The Calmar ratio (return divided by maximum drawdown) is 0.89, against 0.52.
+
+\paragraph{What it gives up} In strong years the index trails far behind: in 2023, +16.9\% against +54.9\%. A buyer of this index accepts that trade-off.
+
+\section{Calendar years}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lR{1.9cm}R{1.9cm}R{1.8cm}R{1.9cm}R{1.9cm}@{}}
+\toprule
+Year & \textbf{\color{accent}Index} & Single signal & Static mix & US Tech 20 & Nasdaq-100 \\
+\midrule
+2016 & 4.9\% & 6.1\% & 6.0\% & 26.8\% & 7.1\% \\
+2017 & 19.1\% & 17.9\% & 9.9\% & 46.9\% & 32.7\% \\
+2018 & 2.4\% & 1.4\% & 2.5\% & 2.1\% & $-$0.1\% \\
+2019 & 9.1\% & 8.9\% & 10.5\% & 44.2\% & 39.0\% \\
+2020 & 6.7\% & 6.2\% & 10.1\% & 46.8\% & 48.4\% \\
+2021 & 9.1\% & 7.8\% & 7.2\% & 35.3\% & 27.4\% \\
+2022 & $-$6.0\% & $-$5.5\% & $-$6.9\% & $-$34.7\% & $-$32.6\% \\
+2023 & 16.9\% & 17.0\% & 16.8\% & 65.5\% & 54.9\% \\
+2024 & 12.7\% & 11.0\% & 10.8\% & 31.4\% & 25.6\% \\
+2025 & 5.9\% & 7.3\% & 9.4\% & 27.2\% & 20.8\% \\
+2026 (to 27 Nov) & 3.1\% & 5.7\% & 8.7\% & 19.8\% & 6.3\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\fig{08_calendar_years.png}{Calendar-year returns of the index and the Nasdaq-100.}
+
+The index had one losing year (2022) and beat the Nasdaq-100 only in 2018 and 2022, the two years the Nasdaq-100 fell. Its best year, 2017, was a year of exceptionally low volatility in which it held up to 74\% in equities.
+
+\section{Monthly returns}
+\begin{table}[H]\centering\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}l*{12}{r}>{\bfseries}r@{}}
+\toprule
+& Jan & Feb & Mar & Apr & May & Jun & Jul & Aug & Sep & Oct & Nov & Dec & Year \\
+\midrule
+2016 & $-$2.0 & 0.1 & 1.9 & $-$0.8 & 2.8 & $-$1.3 & 1.4 & 0.9 & 0.9 & 0.6 & 0.1 & 0.3 & 4.9 \\
+2017 & 2.1 & 2.3 & 1.8 & 1.6 & 2.1 & $-$0.5 & 1.2 & 1.2 & 0.6 & 4.3 & 1.2 & $-$0.1 & 19.1 \\
+2018 & 4.5 & $-$1.1 & $-$1.1 & 0.1 & 1.5 & 0.0 & 0.4 & 2.8 & 0.3 & $-$4.0 & 0.4 & $-$1.2 & 2.4 \\
+2019 & 1.5 & 1.0 & 1.1 & 2.4 & $-$3.2 & 2.2 & 1.0 & $-$1.0 & 0.0 & 0.8 & 1.5 & 1.5 & 9.1 \\
+2020 & 1.6 & $-$1.1 & $-$1.2 & 0.9 & 0.6 & 0.9 & 1.1 & 2.4 & $-$1.0 & $-$0.9 & 2.4 & 1.0 & 6.7 \\
+2021 & $-$0.1 & 0.5 & 1.0 & 1.3 & 0.1 & 1.7 & 1.0 & 2.2 & $-$2.3 & 1.9 & 0.8 & 0.8 & 9.1 \\
+2022 & $-$2.5 & $-$1.6 & 0.6 & $-$2.5 & 0.0 & $-$1.1 & 1.8 & $-$0.9 & $-$2.1 & 1.8 & 1.6 & $-$0.9 & $-$6.0 \\
+2023 & 2.2 & $-$0.2 & 2.9 & 0.1 & 3.0 & 2.0 & 2.0 & 0.2 & $-$1.9 & 0.2 & 3.7 & 1.8 & 16.9 \\
+2024 & 1.7 & 1.8 & 0.9 & $-$1.8 & 1.4 & 2.9 & 0.6 & 0.2 & 1.8 & 0.0 & 2.5 & 0.2 & 12.7 \\
+2025 & 1.6 & $-$1.1 & $-$2.0 & $-$0.6 & 1.4 & 1.6 & $-$0.4 & 0.6 & 2.9 & 1.7 & $-$0.2 & 0.3 & 5.9 \\
+2026 & $-$0.7 & $-$2.0 & $-$1.1 & 4.0 & 4.0 & $-$2.1 & 1.2 & 1.7 & 0.4 & $-$0.5 & $-$1.4 & & 3.1 \\
+\bottomrule
+\end{tabular}
+\caption*{\small\muted{Index returns in percent, net of costs.}}
+\end{table}
+
+\section{Trailing returns}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}L{4.2cm}R{2.4cm}R{2.4cm}R{2.6cm}@{}}
+\toprule
+To 27 November 2026 & \textbf{\color{accent}Index} & Nasdaq-100 & Index volatility \\
+\midrule
+Year to date & 3.1\% & 6.3\% & -- \\
+1 year & 3.9\% & 7.4\% & 5.9\% \\
+3 years, a year & 7.9\% & 19.5\% & 5.7\% \\
+5 years, a year & 6.2\% & 10.8\% & 5.6\% \\
+10 years, a year & 7.7\% & 19.5\% & 5.6\% \\
+Since 31 Dec 2015, a year & 7.5\% & 18.4\% & 5.6\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+The volatility column is the most telling: whatever window is chosen, it lands between 5.6\% and 5.9\%.
+
+\section{Sub-periods}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}L{2.6cm}L{3.3cm}R{1.8cm}R{1.8cm}R{1.6cm}R{2.2cm}@{}}
+\toprule
+Period & Strategy & Return & Volatility & Sharpe & Max drawdown \\
+\midrule
+2016--2019 & \textbf{Index} & 8.7\% & 5.5\% & 1.31 & $-$6.3\% \\
+& Static mix & 7.2\% & 4.4\% & 1.31 & $-$5.4\% \\
+& Nasdaq-100 & 18.5\% & 17.0\% & 1.01 & $-$22.8\% \\
+\midrule
+2020--2022 & \textbf{Index} & 3.1\% & 5.7\% & 0.42 & $-$8.5\% \\
+& Static mix & 3.2\% & 7.2\% & 0.37 & $-$9.7\% \\
+& Nasdaq-100 & 8.4\% & 29.7\% & 0.40 & $-$35.1\% \\
+\midrule
+2023--2026 & \textbf{Index} & 9.8\% & 5.5\% & 0.91 & $-$6.2\% \\
+& Static mix & 11.4\% & 5.2\% & 1.25 & $-$5.8\% \\
+& Nasdaq-100 & 26.5\% & 21.1\% & 1.01 & $-$22.8\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+The index kept its volatility at 5.5--5.7\% in all three sub-periods. The static mix, which has the same volatility over the full period by construction, ran at 4.4\% in the calm years and 7.2\% in the turbulent ones. In 2020--2022, the hardest period, the index had the best Sharpe ratio of the three.
+
+% =================================================================== 9
+\chapterphoto{lighthouse_storm}
+\chapter{Risk and volatility control}
+
+\section{How close to 5.5\%?}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}L{6.4cm}R{1.6cm}R{1.6cm}R{1.6cm}R{1.8cm}@{}}
+\toprule
+& \textbf{\color{accent}Index} & Single signal & Static mix & Nasdaq-100 \\
+\midrule
+Realised volatility, full period & 5.6\% & 5.5\% & 5.6\% & 22.5\% \\
+Median 3-month volatility & 5.4\% & 5.4\% & 4.5\% & 17.9\% \\
+3-month windows between 4.5\% and 6.5\% & \textbf{67\%} & 65\% & 31\% & 0\% \\
+3-month windows above 6.5\% & 13\% & 13\% & 19\% & 100\% \\
+Highest 3-month volatility & 9.1\% & 8.9\% & 14.9\% & 60.1\% \\
+Lowest calendar-year volatility & 4.8\% & 4.8\% & 2.9\% & 10.3\% \\
+Highest calendar-year volatility & 6.4\% & 6.2\% & 8.6\% & 35.6\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\fig{03_vol_control.png}{Realised volatility over rolling 3-month windows. Top: Nasdaq-100. Bottom: the index with its 5.5\% target. Shaded: market episodes of chapter 11.}
+
+The index's 3-month volatility stays in a narrow band most of the time. It escapes upwards in three situations:
+\begin{itemize}
+\item \textbf{Sudden shocks.} In March 2020 it reached 9.1\%: volatility rose faster than a weekly rebalancing could cut exposure. The first week of the crash was absorbed at 29\% exposure.
+\item \textbf{Volatility regimes that start from calm.} Early 2018 and late 2018 saw spikes to about 8\% after a calm 2017 during which exposure was high.
+\item \textbf{The autumn 2026 correction}, which pushed 3-month volatility to about 7\% in November 2026.
+\end{itemize}
+It falls below the target after shocks fade, because the 60-day estimate keeps exposure low for a while (2020 and mid-2025 show dips to 2--3\%). This is the cost of the conservative maximum rule.
+
+\section{Exposure follows volatility}
+\fig{06_exposure_vs_vol.png}{Top: expected volatility $\hat\sigma$ of the fully invested sector mix. Bottom: equity exposure $k=5.5\%/\hat\sigma$.}
+
+\begin{table}[H]\centering\small
+{\footnotesize\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}lrrrrrrrrrrr@{}}
+\toprule
+& 2016 & 2017 & 2018 & 2019 & 2020 & 2021 & 2022 & 2023 & 2024 & 2025 & 2026 \\
+\midrule
+Average exposure & 31\% & 48\% & 27\% & 28\% & 20\% & 33\% & 17\% & 29\% & 32\% & 27\% & 27\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+Exposure was below 20\% in 23\% of weeks and above 50\% in only 4\% of weeks. The lowest value was 5.4\% on 27 March 2020.
+
+\section{Drawdowns}
+\fig{04_drawdowns.png}{Drawdown from the previous peak.}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lllR{1.6cm}R{2.0cm}R{2.0cm}@{}}
+\toprule
+\multicolumn{6}{@{}l}{\demi Five deepest drawdowns of the index} \\
+Peak & Trough & Recovered & Depth & Days down & Days to recover \\
+\midrule
+27 Dec 2021 & 11 Oct 2022 & 25 May 2023 & $-$8.5\% & 288 & 226 \\
+3 Oct 2018 & 24 Dec 2018 & 22 Apr 2019 & $-$6.3\% & 82 & 119 \\
+19 Feb 2025 & 8 Apr 2025 & 10 Sep 2025 & $-$6.2\% & 48 & 155 \\
+19 Feb 2020 & 12 Mar 2020 & 26 Aug 2020 & $-$6.1\% & 22 & 167 \\
+10 Dec 2025 & 30 Mar 2026 & 5 May 2026 & $-$5.3\% & 110 & 36 \\
+\midrule
+\multicolumn{6}{@{}l}{\demi Five deepest drawdowns of the Nasdaq-100} \\
+27 Dec 2021 & 3 Nov 2022 & 13 Dec 2023 & $-$35.1\% & 311 & 405 \\
+19 Feb 2020 & 16 Mar 2020 & 3 Jun 2020 & $-$28.6\% & 26 & 79 \\
+29 Aug 2018 & 24 Dec 2018 & 12 Apr 2019 & $-$22.8\% & 117 & 109 \\
+19 Feb 2025 & 8 Apr 2025 & 24 Jun 2025 & $-$22.8\% & 48 & 77 \\
+6 Oct 2026 & 20 Nov 2026 & not yet & $-$19.9\% & 45 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+The index's drawdowns are shallow but can be slow to recover: after a crash, exposure stays low while volatility is high, so the index misses part of the rebound. After COVID, the Nasdaq-100 recovered in 79 days and the index in 167.
+
+\section{Tails}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}L{6.2cm}R{2.6cm}R{2.6cm}@{}}
+\toprule
+Daily returns & \textbf{\color{accent}Index} & Nasdaq-100 \\
+\midrule
+Worst day & $-$2.1\% (10 Oct 2018) & $-$12.0\% (16 Mar 2020) \\
+Best day & +1.6\% (9 Apr 2025) & +12.0\% (9 Apr 2025) \\
+Index return on 16 March 2020 & $-$0.9\% & $-$12.0\% \\
+5\% value-at-risk (daily) & $-$0.57\% & $-$2.26\% \\
+Expected shortfall beyond it & $-$0.85\% & $-$3.39\% \\
+Skewness & $-$0.64 & $-$0.20 \\
+Excess kurtosis & 2.8 & 7.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Volatility targeting cuts the fat tails (kurtosis 2.8 against 7.3): the index rarely meets an extreme day at full exposure. Its skewness is more negative, because its worst days come at the start of volatility regimes, when exposure is still high, while its best days come when exposure has already been cut.
+
+\fig{10_monthly_distribution.png}{Distribution of monthly returns (same horizontal scale).}
+
+% =================================================================== 10
+\chapterphoto{wafer}
+\chapter{Allocation and attribution}
+
+\section{Allocation through time}
+\fig{02_allocation.png}{Weights at each weekly rebalancing: four sectors and T-bills.}
+
+On average the index held 29\% in equities: 5.6\% semiconductors, 7.1\% software, 6.8\% internet, 9.7\% hardware \& IT services, and 71\% in T-bills.
+
+\section{Relative weights}
+\fig{09_relative_weights.png}{Equal-risk sector weights before scaling (they sum to 100\%). The dotted line marks 25\%.}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}L{4.4cm}R{2.0cm}R{2.0cm}R{2.0cm}R{2.4cm}@{}}
+\toprule
+Relative weight $x_j$ & Average & Lowest & Highest & Average volatility \\
+\midrule
+Semiconductors & 19.5\% & 11.2\% & 26.9\% & 32.2\% \\
+Software & 24.2\% & 16.6\% & 30.5\% & 24.8\% \\
+Internet & 23.4\% & 16.4\% & 36.8\% & 26.2\% \\
+Hardware \& IT services & 32.9\% & 23.0\% & 47.0\% & 19.3\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+Hardware \& IT services, the least volatile sector, has the largest weight; semiconductors the smallest. Each sector's risk share is exactly 25\% at every rebalancing.
+
+\section{Volatility and correlation of the sectors}
+\fig{07_vol_and_correlation.png}{Top: 60-day volatility of each sector. Bottom: average pairwise correlation.}
+
+The average correlation was 0.61, with half of all weeks between 0.53 and 0.73. It dropped as low as 0.05 in quiet, rotating markets and peaked at 0.94 in March 2020. Two lessons follow:
+\begin{itemize}
+\item Diversification across tech sectors is real in normal markets: with a correlation of 0.6, the four-sector mix is about 16\% less volatile than its average sector.
+\item It disappears in a crash. When correlations approach one, only the move to T-bills protects. This is why the index combines both mechanisms.
+\end{itemize}
+
+\section{Return attribution}
+\begin{table}[H]\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lR{1.4cm}R{1.3cm}R{1.3cm}R{1.6cm}R{1.3cm}R{1.2cm}R{1.6cm}R{1.3cm}@{}}
+\toprule
+Year & Semis & Software & Internet & Hardware \& IT & T-bills & Costs & Compound. & \textbf{Total} \\
+\midrule
+2016 & 2.93 & 0.11 & 0.72 & 1.07 & 0.21 & $-$0.14 & $-$0.03 & \textbf{4.87} \\
+2017 & 3.81 & 4.86 & 5.13 & 3.60 & 0.48 & $-$0.23 & 1.47 & \textbf{19.13} \\
+2018 & $-$1.12 & 1.47 & 0.70 & 0.27 & 1.38 & $-$0.15 & $-$0.17 & \textbf{2.38} \\
+2019 & 2.12 & 1.81 & 1.23 & 2.26 & 1.49 & $-$0.12 & 0.27 & \textbf{9.06} \\
+2020 & 1.54 & 1.89 & 2.23 & 0.89 & 0.22 & $-$0.10 & 0.04 & \textbf{6.72} \\
+2021 & 2.45 & 2.20 & 0.89 & 3.44 & 0.02 & $-$0.14 & 0.24 & \textbf{9.11} \\
+2022 & $-$1.51 & $-$1.45 & $-$2.85 & $-$1.76 & 1.66 & $-$0.08 & 0.03 & \textbf{$-$5.96} \\
+2023 & 3.62 & 3.27 & 2.82 & 2.56 & 3.56 & $-$0.09 & 1.16 & \textbf{16.90} \\
+2024 & 1.36 & 1.34 & 3.24 & 2.91 & 3.38 & $-$0.13 & 0.59 & \textbf{12.68} \\
+2025 & 2.58 & $-$0.39 & 0.00 & 0.94 & 2.93 & $-$0.14 & 0.02 & \textbf{5.93} \\
+2026 & 2.10 & $-$1.85 & $-$0.84 & 1.51 & 2.45 & $-$0.13 & $-$0.12 & \textbf{3.12} \\
+\midrule
+Average & 1.83 & 1.22 & 1.22 & 1.63 & 1.63 & $-$0.13 & & \\
+\bottomrule
+\end{tabular}
+\caption*{\small\muted{Contribution in percentage points: sum over the year of daily weight $\times$ daily return. ``Compound.'' is the difference between the sum and the compounded total.}}
+\end{table}
+
+\fig{15_contribution.png}{Yearly contributions; dots show the index return.}
+
+All four sectors added between 1.2 and 1.8 points a year. T-bills added 1.6 points, rising to about 3 to 3.5 points a year once rates reached 4--5\% in 2023. This is a feature of the design: with 70\% in cash, higher interest rates make the index more attractive, and they also make the zero-coupon part of a protected note cheaper, which leaves a larger option budget.
+
+\section{Turnover}
+The index traded 132\% of its value a year: 2.4\% in a typical week, 1.6\% in the median week and 27\% in the largest week (19 May 2017). Annual turnover ranged from 76\% (2022, when exposure stayed low and stable) to 231\% (2017). At 10 bp this costs 0.13\% a year.
+
+% =================================================================== 11
+\chapterphoto{nyse_floor}
+\chapter{Behaviour in market episodes}
+
+\fig[0.9]{13_episodes_c.png}{Return of the index and of the Nasdaq-100 during five market episodes (start and end dates in the table below).}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}L{3.4cm}L{3.5cm}R{1.5cm}R{1.5cm}R{1.6cm}R{1.8cm}@{}}
+\toprule
+Episode & Dates & \textbf{\color{accent}Index} & Static mix & US Tech 20 & Nasdaq-100 \\
+\midrule
+COVID crash & 19 Feb -- 23 Mar 2020 & $-$5.3\% & $-$6.5\% & $-$27.1\% & $-$27.2\% \\
+2022 tech sell-off & 19 Nov 2021 -- 28 Dec 2022 & $-$6.4\% & $-$7.4\% & $-$36.3\% & $-$34.7\% \\
+2023--24 AI rally & 3 Jan 2023 -- 10 Jul 2024 & +26.7\% & +26.2\% & +111.8\% & +90.7\% \\
+Carry-trade unwind & 11 Jul -- 7 Aug 2024 & $-$3.0\% & $-$3.1\% & $-$14.4\% & $-$13.6\% \\
+Tariff shock & 19 Feb -- 8 Apr 2025 & $-$6.2\% & $-$5.8\% & $-$25.6\% & $-$22.7\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{COVID crash, February -- March 2020}
+The fastest bear market in modern history. The Nasdaq-100 fell 27\% in 23 trading days, with daily moves of 5\% to 12\%. The index entered the episode with 32\% in equities, an exposure already below average because January 2020 had been choppy. The 20-day volatility estimate reacted within a week: exposure fell to 29\% on 21 February, 19\% on 28 February, 14\% on 6 March, 7\% on 13 March and 6\% on 20 March. On the worst day, 16 March, the index lost 0.9\%. Its loss over the episode was 5.3\%, a fifth of the market's. The price of that protection came afterwards: exposure stayed below 10\% until late April, so the index recovered its peak only in August, three months after the Nasdaq-100.
+
+\section{The 2022 bear market}
+A different kind of fall: slow, long and driven by rising interest rates. Volatility rose to 30--40\% and stayed there all year. The index held between 12\% and 40\% in equities, with a median of 17\%, and lost 6.4\% over the episode against 34.7\% for the Nasdaq-100. This is the environment where volatility targeting works best: high volatility that lasts. The rise in T-bill rates during 2022 also helped: T-bills contributed 1.7 points to the index that year.
+
+\section{The 2023--24 AI rally}
+The cost side of the design. Tech rose 91\% in 18 months with moderate volatility. The index, at 25--35\% exposure, made 26.7\%. Over this episode the index looked unattractive next to a plain tech fund. It was never meant to compete with one.
+
+\section{August 2024 and April 2025}
+Two sharp, short shocks. In August 2024 exposure was 30\% when the yen carry-trade unwind hit; the index lost 3.0\%. In early 2025 the tariff announcements produced a 23\% fall in seven weeks; the index lost 6.2\%, slightly more than the static mix, because the shock started from a calm market in which exposure had been rebuilt. Short shocks from calm conditions are the weak spot of any volatility-targeting rule (chapter 15).
+
+\section{What the episodes teach}
+\begin{itemize}
+\item The index loses roughly a fifth of what the Nasdaq-100 loses in a crash, and gains roughly a quarter to a third of what it gains in a rally.
+\item It protects best in long, volatile declines (2022) and least in sudden shocks that start from calm markets (April 2025).
+\item After a crash it is slow to reinvest. The 60-day volatility estimate is the reason, and the trade-off is deliberate: it prevents the index from buying back into a second leg down.
+\end{itemize}
+
+% =================================================================== 12
+\chapterphoto{ticker}
+\chapter{What the rules add}
+
+The comparison strategies isolate each part of the methodology.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}L{5.6cm}R{2.2cm}R{2.2cm}R{2.2cm}@{}}
+\toprule
+& \textbf{\color{accent}Index} & Single signal & Static mix \\
+\midrule
+Return a year & 7.5\% & 7.5\% & 7.5\% \\
+Volatility & 5.6\% & 5.5\% & 5.6\% \\
+Sharpe ratio & 0.92 & 0.93 & 0.93 \\
+Maximum drawdown & $-$8.5\% & $-$8.1\% & $-$9.7\% \\
+3-month windows between 4.5\% and 6.5\% & 67\% & 65\% & 31\% \\
+Highest 3-month volatility & 9.1\% & 8.9\% & 14.9\% \\
+Calendar-year volatility range & 4.8--6.4\% & 4.8--6.2\% & 2.9--8.6\% \\
+Needs hindsight to set & No & No & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The dynamic rule versus a fixed mix}
+A fixed 22\% tech / 78\% T-bill mix had the same return and Sharpe ratio over the full period. This result deserves to be stated plainly: \emph{over 2016--2026, volatility targeting did not raise the return per unit of risk of US tech}. This matches the academic evidence for single equity markets (Harvey et al., 2018), where the Sharpe gain from volatility targeting is small and unstable.
+
+What the dynamic rule adds is control:
+\begin{itemize}
+\item \textbf{Predictable volatility.} The fixed mix had a volatility of 2.9\% in its calmest year and 8.6\% in its most turbulent. The index stayed between 4.8\% and 6.4\%. A product built on the fixed mix would have to be priced at its worst volatility; a product built on the index can be priced near 5.5\%.
+\item \textbf{No hindsight.} The 22\% share is known only after the fact. In January 2016 nobody could have known that 22\% of US tech would give 5.6\% volatility over the next eleven years. The index reaches the target with no knowledge of the future.
+\item \textbf{Smaller worst fall.} $-$8.5\% against $-$9.7\%, and a 3-month volatility that never exceeded 9.1\% (fixed mix: 14.9\%).
+\end{itemize}
+
+\section{Four sectors versus one basket}
+The single-signal strategy applies the same 5.5\% rule to the 20 stocks as one basket. It produced almost the same numbers. The four-sector, equal-risk step therefore does not change the headline result. It changes the composition: semiconductors drop from 35\% of the basket to 19.5\% of the index, and hardware \& IT services rise from 20\% to 33\%. The index's risk is spread evenly across the four sources of tech risk instead of being dominated by the most volatile one. Inverse-volatility weights (no correlations) give almost the same result as equal risk (chapter 13): with correlations between 0.6 and 0.7 and fairly similar across pairs, the correlation adjustment is small on average, but it matters in weeks when one sector decouples from the others.
+
+% =================================================================== 13
+\chapterphoto{circuit}
+\chapter{Robustness}
+
+Each line changes one choice and keeps everything else as in the base case.
+
+\begin{table}[H]\centering\small
+{\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}L{4.9cm}R{1.4cm}R{1.6cm}R{1.3cm}R{1.5cm}R{1.6cm}R{1.6cm}@{}}
+\toprule
+Variant & Return & Volatility & Sharpe & Max DD & Exposure & Turnover \\
+\midrule
+\textbf{Base case} & \textbf{7.5\%} & \textbf{5.6\%} & \textbf{0.92} & \textbf{$-$8.5\%} & \textbf{29\%} & \textbf{132\%} \\
+Covariance on 20 days & 7.4\% & 5.6\% & 0.90 & $-$8.4\% & 29\% & 197\% \\
+Covariance on 120 days & 7.3\% & 5.5\% & 0.90 & $-$8.4\% & 29\% & 125\% \\
+Covariance on 250 days & 7.3\% & 5.5\% & 0.89 & $-$8.3\% & 29\% & 122\% \\
+Volatility on 20 days only & 8.3\% & 6.3\% & 0.93 & $-$8.6\% & 34\% & 239\% \\
+Volatility on 60 days only & 7.8\% & 6.1\% & 0.88 & $-$9.2\% & 31\% & 104\% \\
+Daily rebalancing & 7.5\% & 5.5\% & 0.94 & $-$8.2\% & 29\% & 213\% \\
+Monthly rebalancing & 7.8\% & 5.9\% & 0.92 & $-$8.4\% & 29\% & 81\% \\
+Inverse-volatility weights & 7.5\% & 5.5\% & 0.92 & $-$8.5\% & 29\% & 130\% \\
+Equal sector weights & 7.3\% & 5.5\% & 0.90 & $-$8.4\% & 27\% & 115\% \\
+No trading costs & 7.6\% & 5.6\% & 0.94 & $-$8.4\% & 29\% & 132\% \\
+Costs of 25 bp & 7.3\% & 5.6\% & 0.88 & $-$8.6\% & 29\% & 132\% \\
+\midrule
+Without Nvidia & 7.3\% & 5.5\% & 0.88 & $-$8.5\% & -- & -- \\
+Without Nvidia and Broadcom & 7.2\% & 5.5\% & 0.87 & $-$8.5\% & -- & -- \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{What the table shows}
+\begin{itemize}
+\item \textbf{The result is stable.} Across all variants the Sharpe ratio stays between 0.87 and 0.94 and the maximum drawdown between 8.2\% and 9.2\%.
+\item \textbf{The maximum rule matters for the target.} Using only the 20-day or only the 60-day estimate lets realised volatility drift above the target (6.3\% and 6.1\%). The maximum is what keeps the index at 5.5\%.
+\item \textbf{Rebalancing frequency is a cost trade-off.} Daily rebalancing tracks the target best (5.5\%) but trades 61\% more. Monthly rebalancing trades less but lets volatility drift to 5.9\%. Weekly is the middle ground.
+\item \textbf{The covariance window matters little} for the weights; 60 days balances reactivity and turnover.
+\item \textbf{The winners are not the story.} Removing Nvidia, the best stock of the decade, costs 0.3 points of return a year. Removing Broadcom too costs another 0.05 points. The index underweights the most volatile names by construction, so it depends much less on them than an equal- or cap-weighted tech fund.
+\end{itemize}
+
+% =================================================================== 14
+\chapterphoto{manhattan_day}
+\chapter{Use case: a 2-year capital-protected twin win}
+
+\section{The product}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}L{4.2cm}L{10.4cm}@{}}
+\toprule
+Underlying & \Idx, excess-return (ER) version \\
+Maturity & 2 years, one note issued each month \\
+Capital protection & 100\% at maturity (subject to the issuer's credit) \\
+Payoff at maturity & $100\% + P\times\big[\text{call up-and-out} + \text{put down-and-out}\big]$ \\
+Call leg & $\max(0,\ ER_T/ER_0-1)$, cancelled if the index ever closes at or above $+20\%$ \\
+Put leg & $\max(0,\ 1-ER_T/ER_0)$, cancelled if the index ever closes at or below $-7\%$ \\
+Participation $P$ & set at launch from the option budget; 210\% at current terms \\
+Fees & 1\% a year, taken upfront in the price (2\% over 2 years) \\
+Distribution & Life-insurance unit-linked funds, private banks \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The saver earns $P$ times the move of the index, \textbf{up or down}, as long as the index stays inside a corridor from $-7\%$ to $+20\%$ during the two years. If a barrier is touched, the matching leg pays nothing, but the capital is always repaid. The best outcomes are 142 (index at $+19.9\%$ without touching $+20\%$) and 114.7 (index at $-6.9\%$).
+
+\fig[0.80]{12_twin_win_payoff_c.png}{Payoff at maturity, per 100 invested, as a function of the index move, when no barrier has been touched (solid) and after a knock-out (dashed: capital only).}
+
+\paragraph{Why a twin win and not a plain protected call} A barrier product pays only if the underlying stays inside a corridor. That is exactly what a volatility-controlled index promises: its daily moves are small and stable, so the corridor is rarely broken. On a raw equity index at 22\% volatility the same corridor is broken in most paths. The twin win therefore turns the index's main property, a stable volatility, into a payoff.
+
+\section{How the issuer builds it}
+For each 100 invested the issuer:
+\begin{enumerate}[leftmargin=1.6em]
+\item buys a zero-coupon bond paying 100 in two years; at a 4.15\% rate it costs $100\,e^{-0.0415\times2}=92.0$;
+\item keeps 2.0 for fees;
+\item spends the remaining 6.0 on an at-the-money call up-and-out (barrier $+20\%$) and an at-the-money put down-and-out (barrier $-7\%$) on the ER index.
+\end{enumerate}
+The participation is the budget divided by the price of the two options: $P = 6.0 / (2.57 + 0.28) = 210\%$.
+
+\section{Monte Carlo pricing}
+Barrier options observed on daily closes have no simple closed form, so we price them by simulation.
+\begin{itemize}
+\item \textbf{Model.} The ER index has no drift under the pricing measure (its forward equals its spot), so it follows a driftless geometric Brownian motion, $\ln S_{t+\Delta t}-\ln S_t = -\tfrac12\sigma^2\Delta t + \sigma\sqrt{\Delta t}\,Z$, with $\sigma = 7\%$ and $\Delta t = 1/252$.
+\item \textbf{Paths.} 200{,}000 paths of 504 daily steps, half of them antithetic ($Z$ and $-Z$), fixed seed 2027 so that every run gives the same prices.
+\item \textbf{Payoffs.} On each path we keep the running maximum, the running minimum and the final value. The call pays $\max(S_T-1,0)$ unless the maximum reached $1.20$; the put pays $\max(1-S_T,0)$ unless the minimum reached $0.93$. Prices are discounted at the flat rate.
+\item \textbf{Errors.} Standard errors are computed on the averages of antithetic pairs.
+\item \textbf{Check.} A vanilla at-the-money call priced on the same paths must match Black--Scholes. It does: 3.63 by Monte Carlo against 3.63 in closed form for the index, 11.36 against 11.38 for the Nasdaq-100 at 22\%.
+\end{itemize}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}L{6.4cm}R{2.6cm}R{2.6cm}@{}}
+\toprule
+Per 100 invested, rate 4.15\% & \textbf{\color{accent}Index (ER)} & Nasdaq-100 (ER) \\
+\midrule
+Zero-coupon bond & 92.0 & 92.0 \\
+Fees (1\% a year) & 2.0 & 2.0 \\
+Option budget & 6.0 & 6.0 \\
+Pricing volatility & 7.0\% & 22.0\% \\
+Call up-and-out ($+20\%$), s.e.\ & 2.57 \ (0.01) & 0.41 \ (0.00) \\
+Put down-and-out ($-7\%$), s.e.\ & 0.28 \ (0.00) & 0.02 \ (0.00) \\
+Probability of touching $+20\%$, priced & 6\% & 49\% \\
+Probability of touching $-7\%$, priced & 47\% & 83\% \\
+Vanilla call: Monte Carlo / Black--Scholes & 3.63 / 3.63 & 11.36 / 11.38 \\
+\midrule
+\textbf{Participation} (s.e.) & \textbf{210\%} (0.7 pt) & \textbf{1{,}399\%} (14 pt) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The Nasdaq-100 participation looks enormous, but it is cheap for a reason: at 22\% volatility the options are almost worthless because the corridor is broken in most paths. A large share of a payoff that rarely pays is worth little.
+
+\paragraph{Why price at 7\% and not 5.5\%} A dealer will not sell options at the target volatility. The realised volatility of the index can exceed the target in sudden shocks (9.1\% over three months in 2020), the volatility estimate itself is uncertain, and the dealer must hedge discontinuously. We add a 1.5-point buffer.
+
+\section{Sensitivity to rates and volatility}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}L{3.8cm}R{2.0cm}R{2.0cm}R{2.0cm}R{2.0cm}@{}}
+\toprule
+Pricing volatility & Rate 2\% & Rate 3\% & Rate 4\% & Rate 5\% \\
+\midrule
+5.5\% (target) & 61\% & 124\% & 188\% & 254\% \\
+7\% (index, priced) & 65\% & 131\% & \textbf{199\%} & 269\% \\
+9\% & 79\% & 159\% & 242\% & 326\% \\
+15\% & 181\% & 367\% & 557\% & 751\% \\
+22\% (Nasdaq-100) & 431\% & 876\% & 1{,}329\% & 1{,}792\% \\
+\bottomrule
+\end{tabular}
+\caption*{\small\muted{Participation of the 2-year twin win (barriers $+20\%$ / $-7\%$, fees 1\% a year), Monte Carlo prices.}}
+\end{table}
+
+Two points. First, unlike a vanilla call, the participation \emph{rises} with the pricing volatility: higher volatility means more knock-outs, so cheaper options. A higher participation on a riskier underlying is not a better deal, as the history below shows. Second, rates drive the budget. At 2\% the zero-coupon costs 96.1 and only 1.9 is left after fees, so the participation falls to 65\%; below about 1\% the fees absorb the whole budget and the note cannot be issued with full protection.
+
+\section{Simulated history of the note}
+We apply today's terms (participation 210\% on the index, 1{,}399\% on the Nasdaq-100) to notes issued on the first trading day of each month from January 2016, and measure the payoff on the realised path of each ER index, with barriers observed on daily closes.
+
+\fig{11_note_backtest_c.png}{Annualised return of each 2-year twin win by issue month, today's terms applied to past paths: \Idx\ (top) and Nasdaq-100 (bottom).}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}L{5.6cm}R{2.6cm}R{2.6cm}@{}}
+\toprule
+107 monthly issues, 2016 -- 2024 & \textbf{\color{accent}Index note} & Nasdaq-100 note \\
+\midrule
+Notes that paid more than the capital & \textbf{85\%} & 5\% \\
+Average annual return & \textbf{7.4\%} & 1.5\% \\
+Median annual return & 6.8\% & 0.0\% \\
+Best note, a year & 18.5\% & 75.7\% \\
+Up barrier touched (priced) & 15\% (6\%) & 92\% (49\%) \\
+Down barrier touched (priced) & 5\% (47\%) & 59\% (83\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The index note paid in 85\% of cases, with a median of 6.8\% a year and the capital always back. The Nasdaq-100 note, despite its 1{,}399\% headline participation, paid in 5\% of cases: a few lottery tickets (up to 75.7\% a year) and mostly the capital alone.
+
+\section{Choice of barriers}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}L{3.2cm}R{2.2cm}R{2.4cm}R{2.4cm}R{2.4cm}@{}}
+\toprule
+Barriers (up / down) & Participation & Notes that paid & Average a year & Up hit, real.\ / priced \\
+\midrule
+$+7\%$ / $-7\%$ & 1{,}199\% & 15\% & 2.5\% & 85\% / 46\% \\
+$+10\%$ / $-7\%$ & 651\% & 33\% & 4.3\% & 67\% / 31\% \\
+$+15\%$ / $-7\%$ & 309\% & 64\% & 6.2\% & 36\% / 14\% \\
+\textbf{$+20\%$ / $-7\%$} & \textbf{210\%} & \textbf{85\%} & \textbf{7.4\%} & 15\% / 6\% \\
+$+25\%$ / $-7\%$ & 174\% & 88\% & 6.6\% & 12\% / 2\% \\
+\bottomrule
+\end{tabular}
+\caption*{\small\muted{2-year notes on \Idx, issued monthly 2016--2024. On the Nasdaq-100 no 2-year barrier pair paid in more than 9\% of notes.}}
+\end{table}
+
+A tight up barrier gives a spectacular participation but is touched too often; a loose one is rarely touched but leaves a smaller multiplier. $+20\%$ is the best compromise on this history. The down barrier at $-7\%$ is cheap and adds a second way to win in flat-to-down markets.
+
+\paragraph{Honest remarks}
+\begin{itemize}
+\item The pricing model has no drift, but the ER index rose by about 5\% a year over the period. The up barrier was therefore touched more often than priced (15\% against 6\%): the dealer sold the call leg too cheaply on this history, and a real term sheet would include a margin for it.
+\item The model has no volatility skew, no volatility of volatility and no gap risk. A dealer price would be lower than ours, so the participation would be lower than 210\%.
+\item Today's 4.15\% rate is applied to every past issue; at 2016--2021 rates the note could not have been issued.
+\end{itemize}
+
+\section{Who gains what}
+\begin{itemize}
+\item \textbf{Saver:} capital back at maturity, plus 2.1 times the move of the index in either direction while it stays between $-7\%$ and $+20\%$. A 6\% rise over two years pays about 112.6.
+\item \textbf{Insurer and distributor:} a short, readable technology product that fits a cautious risk profile and a key information document (PRIIPs) with a low risk indicator.
+\item \textbf{Issuing bank:} barrier options are hard to hedge when the underlying jumps across the barrier. A controlled, stable volatility makes the barrier hedge much more predictable than on a raw equity index.
+\end{itemize}
+
+% =================================================================== 15
+\chapterphoto{lighthouse_storm}
+\chapter{Risks and limitations}
+
+\section{The ceiling is not a wall}
+Volatility targeting uses past volatility to set today's exposure. When volatility jumps from calm levels, the index is caught with high exposure for a few days. The 3-month volatility reached 9.1\% in 2020, and the April 2025 shock cost 6.2\% in seven weeks. A single-day crash of 20\% in tech (as in October 1987 for the US market) at an exposure of 40\% would cost the index 8\% in a day. The index has no stop-loss and no floor.
+
+\section{Hindsight in the universe and the period}
+The 2015 list is fixed ex ante, but the decision to study US tech, and the period itself, are not neutral: 2016--2026 was the best decade in the sector's history. The Sharpe ratio of 0.92 is unlikely to repeat by default. Two facts limit the concern: the index underweights the most volatile winners (without Nvidia and Broadcom the Sharpe ratio is still 0.87), and the main claim of this handbook, a stable 5.5\% volatility, does not depend on tech going up.
+
+\section{One sector, one country}
+The index holds 20 US technology stocks. Sector-wide shocks (regulation, a tech-specific crash such as 2000--2002, a semiconductor export ban) hit all four sub-indices together. Diversification across sectors disappears in a crash (correlation 0.94 in March 2020). Only the move to T-bills protects, with a lag.
+
+\section{Dependence on interest rates}
+T-bills contributed 1.6 points a year on average and 3 to 3.5 points in 2023--2025. If short rates returned to zero, the index's expected return would fall by about two points, and the protected note would become much less attractive (twin-win participation 65\% at 2\% rates; below about 1\% it cannot be issued with full protection).
+
+\section{Limited upside}
+With 29\% average exposure, the index captures about a quarter to a third of the rallies. Savers who compare it with a tech fund in a strong year will be disappointed. The marketing must present it as a cautious product with a tech engine, not as a tech fund.
+
+\section{Procyclical selling}
+All volatility-targeting strategies sell when volatility rises. If many products follow similar rules, their selling can deepen a sell-off, as discussed after the February 2018 and August 2024 episodes. At a capacity of about \$1bn, this index alone would be a minor seller, but the risk of crowded exits applies to the whole category.
+
+\section{Backtest limits}
+\begin{itemize}
+\item One data source (Yahoo Finance adjusted prices); no point-in-time check of dividends or corporate actions.
+\item Costs of 10 bp are an estimate; no market impact model, no taxes, no securities lending.
+\item The note pricing uses Monte Carlo on a driftless lognormal model with a flat rate: no skew, no volatility of volatility, no gap risk and no credit spread for the issuer. The real drift of the index made the up barrier hit more often than priced (15\% against 6\%).
+\item The live index would need an annual constituent review, which the backtest does not include.
+\end{itemize}
+
+% =================================================================== 16
+\chapterphoto{datacenter}
+\chapter{Constraints, liquidity and implementation}
+
+\section{Investment constraints}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}L{3.4cm}L{5.3cm}R{1.8cm}R{3.6cm}@{}}
+\toprule
+Constraint & Rule & Limit & Index, 2016--2026 \\
+\midrule
+Leverage & Sum of equity weights & $\le$ 100\% & highest 74\% \\
+Short selling & All weights & $\ge$ 0 & always met \\
+Single stock & Weight of one stock & $\le$ 10\% & highest 5.6\% \\
+Liquidity & Trade size / daily value traded, \$500m & $\le$ 5\% & highest 2.6\% (PayPal) \\
+Turnover & Traded value / index value, a year & $\le$ 400\% & 132\% \\
+Costs & Cost drag a year & $\le$ 0.5\% & 0.13\% \\
+Volatility & Realised, full period & 5.5\% target & 5.6\% \\
+Tracking error & vs Nasdaq-100 & reported only & 18.0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+The tracking error to the Nasdaq-100 is large by design: the index holds 71\% in cash on average. It is reported for information, not constrained, since the index is not meant to follow the Nasdaq-100.
+
+\section{Liquidity and capacity}
+The capacity of the index is the fund size at which the largest weight it ever held in a stock would equal 5\% of that stock's average daily traded value:
+\[
+\text{Capacity}=\min_s\ \frac{5\%\times ADV_s}{\max_t w_{s,t}} .
+\]
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{@{}L{3.0cm}L{3.4cm}R{1.9cm}R{1.6cm}R{1.6cm}R{2.0cm}@{}}
+\toprule
+Company & Sector & Daily value (\$m) & Average weight & Highest weight & Capacity (\$bn) \\
+\midrule
+PayPal & Internet & 819 & 1.4\% & 4.3\% & \textbf{0.95} \\
+Accenture & Hardware \& IT services & 1,273 & 2.4\% & 5.4\% & 1.18 \\
+Adobe & Software & 1,374 & 1.8\% & 5.6\% & 1.22 \\
+IBM & Hardware \& IT services & 1,741 & 2.4\% & 5.4\% & 1.62 \\
+Cisco & Hardware \& IT services & 2,169 & 2.4\% & 5.4\% & 2.01 \\
+Salesforce & Software & 2,479 & 1.8\% & 5.6\% & 2.21 \\
+Netflix & Internet & 3,477 & 1.4\% & 4.3\% & 4.04 \\
+Oracle & Software & 4,779 & 1.8\% & 5.6\% & 4.26 \\
+Texas Instruments & Semiconductors & 1,968 & 0.8\% & 1.9\% & 5.31 \\
+Qualcomm & Semiconductors & 2,553 & 0.8\% & 1.9\% & 6.89 \\
+Applied Materials & Semiconductors & 3,350 & 0.8\% & 1.9\% & 9.04 \\
+Alphabet & Internet & 10,468 & 1.4\% & 4.3\% & 12.18 \\
+Microsoft & Software & 14,151 & 1.8\% & 5.6\% & 12.61 \\
+Amazon & Internet & 11,076 & 1.4\% & 4.3\% & 12.89 \\
+Meta Platforms & Internet & 11,222 & 1.4\% & 4.3\% & 13.05 \\
+Apple & Hardware \& IT services & 14,219 & 2.4\% & 5.4\% & 13.20 \\
+Intel & Semiconductors & 9,346 & 0.8\% & 1.9\% & 25.23 \\
+Broadcom & Semiconductors & 9,650 & 0.8\% & 1.9\% & 26.06 \\
+Micron & Semiconductors & 27,345 & 0.8\% & 1.9\% & 73.83 \\
+Nvidia & Semiconductors & 32,333 & 0.8\% & 1.9\% & 87.30 \\
+\bottomrule
+\end{tabular}
+\caption*{\small\muted{Daily value traded: average of price $\times$ volume over the last 12 months. Stock weights are the sector weight divided by the number of stocks in the sector (equal weight at each reset).}}
+\end{table}
+The capacity is about \$1bn, set by PayPal, which is more than enough for a first note issue (typically \$50m to \$300m). A product of \$500m would never trade more than 2.6\% of a day's volume in any stock.
+
+\section{Replication}
+Three ways to deliver the index inside a product:
+\begin{enumerate}[leftmargin=1.6em]
+\item \textbf{Physical.} Hold the 20 stocks and T-bills and rebalance weekly. Simple and transparent; needs a portfolio manager and custody.
+\item \textbf{Total-return swap.} The product holds T-bills and receives the index return from a bank under a swap. This is the usual route for structured notes.
+\item \textbf{Options only.} For the twin win, the issuer hedges the two barrier options dynamically by trading the index's stocks; it never needs to hold the full index.
+\end{enumerate}
+
+\section{Roadmap to a live index}
+\begin{enumerate}[leftmargin=1.6em]
+\item Freeze the rulebook (this handbook, chapter 5) and appoint an administrator.
+\item Run the index in parallel (``paper'' calculation) for three months and publish daily levels.
+\item Add the annual review and run it for December 2026 to set the 2027 constituents.
+\item Request indicative barrier-option prices from two dealers to confirm the pricing volatility, the barrier levels and the participation.
+\item Launch the first note with a distribution partner.
+\end{enumerate}
+
+% =================================================================== appendices
+\appendix
+\chapterphoto{wafer}
+\chapter{Glossary and metric definitions}
+
+Notation: $r_t$ daily index return net of costs, $r_{f,t}$ daily T-bill return, $b_t$ daily Nasdaq-100 return, $A=252$, $Y$ the number of years, $V_t$ the index level.
+
+\section{Performance and risk metrics}
+\begin{description}[leftmargin=0pt,itemsep=4pt,font=\demi]
+\item[CAGR (return a year).] $\big(\prod_t(1+r_t)\big)^{1/Y}-1$. The constant annual return that would give the same final value.
+\item[Volatility.] $\sqrt{A}\,\mathrm{std}(r_t)$. The typical size of annual swings around the average.
+\item[Realised volatility over 3 months.] Volatility computed on the last 63 daily returns, recalculated every day.
+\item[Excess return.] $r_t-r_{f,t}$, the return above T-bills.
+\item[Sharpe ratio.] $A\,\overline{(r_t-r_{f,t})}/\text{Volatility}$. Excess return per unit of total risk.
+\item[Sortino ratio.] The same numerator divided by $\sqrt{A}\times$ the standard deviation of the negative daily excess returns only. It penalises only downside swings.
+\item[Drawdown.] $V_t/\max_{s\le t}V_s-1$, the fall from the previous peak. \textbf{Maximum drawdown} is its lowest value.
+\item[Calmar ratio.] CAGR divided by the absolute maximum drawdown.
+\item[Worst and best month.] Lowest and highest compounded calendar-month return.
+\item[Positive months.] Share of calendar months with a positive return.
+\item[Beta.] $\mathrm{Cov}(r,b)/\mathrm{Var}(b)$. A beta of 0.21 means the index moves about 2.1\% when the Nasdaq-100 moves 10\%.
+\item[Tracking error.] $\sqrt{A}\,\mathrm{std}(r_t-b_t)$. How far the index's path departs from the Nasdaq-100's.
+\item[Value-at-risk (5\%, daily).] The daily return exceeded on the downside on only 5\% of days.
+\item[Expected shortfall.] The average daily return on the days below the value-at-risk.
+\item[Skewness and kurtosis.] Asymmetry and fatness of the tails of the daily return distribution; excess kurtosis is zero for a normal distribution.
+\end{description}
+
+\section{Methodology terms}
+\begin{description}[leftmargin=0pt,itemsep=4pt,font=\demi]
+\item[Covariance matrix $\Sigma$.] The table of variances and covariances of the four sector returns. It contains every volatility and every pairwise correlation.
+\item[Correlation.] $\rho_{ij}=\mathrm{Cov}_{ij}/(\sigma_i\sigma_j)$, between $-1$ and 1. At 1 two sectors move in lockstep; at 0 they are unrelated.
+\item[Risk contribution.] $RC_j=x_j(\Sigma x)_j/\sqrt{x^\top\Sigma x}$. The part of total volatility due to sector $j$, including its co-movement with the others. The risk contributions add up to the total volatility.
+\item[Equal risk contribution (ERC).] The weights for which every sector has the same risk contribution.
+\item[Ex-ante volatility $\hat\sigma$.] The volatility expected for the coming week, estimated from past returns.
+\item[Exposure $k$.] The share of the index invested in equities. The rest is in T-bills.
+\item[Turnover.] $\sum_j|w^{\text{target}}_j-w^{\text{drift}}_j|$ at each rebalancing, plus sub-index reset turnover; summed over a year. 132\% means the index trades 1.3 times its value each year.
+\item[Cost drag.] Total trading costs as a share of the index, per year: turnover $\times$ 10 bp.
+\item[Total return (TR) and excess return (ER).] TR includes the T-bill interest; ER removes it: $r^{ER}_t=r^{TR}_t-r_{f,t}$.
+\item[Survivorship bias.] The error of testing a strategy on today's surviving or successful companies instead of those an investor could have chosen at the start.
+\item[Look-ahead bias.] Using information in a backtest that was not available at the decision date.
+\end{description}
+
+\section{Product terms}
+\begin{description}[leftmargin=0pt,itemsep=4pt,font=\demi]
+\item[Zero-coupon bond.] A bond paying 100 at maturity and nothing before; its price today is $100e^{-rT}$.
+\item[At-the-money call.] An option paying $\max(0, S_T/S_0-1)$ per unit of notional.
+\item[Call up-and-out.] A call that is cancelled (pays nothing) if the underlying ever closes at or above a barrier, here $+20\%$.
+\item[Put down-and-out.] A put paying $\max(0, 1-S_T/S_0)$, cancelled if the underlying ever closes at or below a barrier, here $-7\%$.
+\item[Twin win.] A call up-and-out plus a put down-and-out with the same strike: the investor gains from a move in either direction inside the corridor.
+\item[Participation.] The multiple of the index's move paid at maturity: option budget divided by the price of the options.
+\item[Monte Carlo pricing.] Valuing an option as the discounted average of its payoff over many simulated paths of the underlying.
+\item[Pricing volatility.] The volatility a dealer uses to price the option; above the target to cover jumps and hedging costs.
+\item[Vega.] The sensitivity of an option's price to volatility. It is small and stable for an option on a volatility-controlled index.
+\end{description}
+
+\chapterphoto{circuit}
+\chapter{Reproducibility}
+
+\section{Code}
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}L{4.4cm}L{10.2cm}@{}}
+\toprule
+File & Content \\
+\midrule
+\texttt{voltarget/config.py} & All parameters: universe, sectors, target, windows, costs, note terms \\
+\texttt{voltarget/data.py} & Download and cache of prices, T-bill yields and traded volumes \\
+\texttt{voltarget/backtest.py} & Sub-indices, covariance, ERC solver, volatility rule, index engine, comparison strategies \\
+\texttt{voltarget/metrics.py} & Performance, risk, volatility-control and attribution statistics \\
+\texttt{voltarget/product.py} & Twin-win Monte Carlo pricing, barrier grid and simulated note history \\
+\texttt{voltarget/plots.py} & All charts of this handbook \\
+\texttt{run\_backtest.py} & Runs everything; writes \texttt{output/results.xlsx} and \texttt{output/figures/} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{How to reproduce every number}
+\begin{rulebox}[Commands]
+\small\ttfamily
+pip install -r requirements.txt\\
+python run\_backtest.py            \# uses the cached data in data/\\
+python run\_backtest.py --refresh  \# downloads fresh data
+\end{rulebox}
+The Excel file contains one sheet per table of this handbook: summary, sector sub-indices, volatility control, episodes, calendar years, monthly returns, attribution, drawdowns, robustness, sub-periods, liquidity, rebalancing diagnostics (weights, volatilities, correlations and exposure at each of the 569 rebalancings), daily levels, daily weights, note terms and simulated notes.
+
+\chapterphoto{manhattan_dusk}
+\chapter*{References}
+\addcontentsline{toc}{chapter}{References}
+\markboth{References}{}
+\begin{itemize}
+\item Black, F. and Scholes, M. (1973). The pricing of options and corporate liabilities. \emph{Journal of Political Economy}, 81(3), 637--654.
+\item European Union (2016). Regulation (EU) 2016/1011 on indices used as benchmarks in financial instruments and financial contracts (Benchmarks Regulation).
+\item European Union (2014). Regulation (EU) No 1286/2014 on key information documents for packaged retail and insurance-based investment products (PRIIPs).
+\item Harvey, C. R., Hoyle, E., Korgaonkar, R., Rattray, S., Sargaison, M. and Van Hemert, O. (2018). The impact of volatility targeting. \emph{Journal of Portfolio Management}, 45(1), 14--33.
+\item Hull, J. C. (2022). \emph{Options, Futures, and Other Derivatives}, 11th edition. Pearson.
+\item IOSCO (2013). \emph{Principles for Financial Benchmarks}. International Organization of Securities Commissions.
+\item Maillard, S., Roncalli, T. and Teïletche, J. (2010). The properties of equally weighted risk contribution portfolios. \emph{Journal of Portfolio Management}, 36(4), 60--70.
+\item Moreira, A. and Muir, T. (2017). Volatility-managed portfolios. \emph{Journal of Finance}, 72(4), 1611--1644.
+\item Perold, A. F. and Sharpe, W. F. (1988). Dynamic strategies for asset allocation. \emph{Financial Analysts Journal}, 44(1), 16--27.
+\item Roncalli, T. (2013). \emph{Introduction to Risk Parity and Budgeting}. Chapman \& Hall/CRC.
+\item Spinu, F. (2013). An algorithm for computing risk parity weights. Working paper, SSRN.
+\end{itemize}
+
+% =================================================================== back cover
+\clearpage
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[ink] (current page.south west) rectangle (current page.north east);
+  \node[inner sep=0,anchor=north west] at (current page.north west) {\eqphoto[0.4]{\paperwidth}{11cm}{lighthouse_storm}};
+  \fill[ink,opacity=0.35] (current page.north west) rectangle ([yshift=-11cm]current page.north east);
+  \fill[ink,path fading=eqfadeup] ([yshift=-11.05cm]current page.north west) rectangle ([yshift=-5cm]current page.north east);
+  \node[anchor=north west,text width=15cm,align=left,text=white] at ([xshift=2.5cm,yshift=-12.5cm]current page.north west)
+    {{\demi\fontsize{22}{27}\selectfont The storm moves.\\{\color{accent}The risk stays at 5.5\%.}}\par\vspace{16pt}
+     {\color{white!75!ink}Equilibre US Tech Risk Control 5.5\% Index: 20 US technology leaders, four sectors with equal risk, and a 5.5\% volatility ceiling, rebalanced every Friday.}};
+  \node[anchor=south west,inner sep=0] at ([xshift=2.5cm,yshift=5.4cm]current page.south west) {\eqlogo[white]{0.9cm}};
+  \node[anchor=south west,text width=16cm,align=left,font=\scriptsize,text=white!60!ink] at ([xshift=2.5cm,yshift=1.6cm]current page.south west)
+    {Image credits. \eqcredits\par\vspace{6pt}
+     Academic project. Equilibre is the project's index brand; the index is not calculated or published by an index provider. Nothing in this document is an offer or investment advice. Simulated past performance is not a reliable indicator of future results.};
+\end{tikzpicture}
+
+\end{document}
+

@@ -11,6 +11,7 @@
 \usepackage[most]{tcolorbox}
 \usepackage{titlesec,fancyhdr,needspace}
 \usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
 \graphicspath{{../output/figures/}}
 
 % ---------- colours ----------
@@ -20,6 +21,7 @@
 \definecolor{red}{HTML}{C0392B}
 \definecolor{grey}{HTML}{6B7280}
 \definecolor{rowgrey}{HTML}{F4F5F7}
+\input{../assets/equilibre_brand.tex}
 
 % ---------- layout ----------
 \setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
@@ -34,7 +36,7 @@
 
 \pagestyle{fancy}\fancyhf{}
 \renewcommand{\headrulewidth}{0pt}
-\fancyhead[L]{\footnotesize\color{grey}US Tech Volatility Targeting}
+\fancyhead[L]{\footnotesize\color{grey}Equilibre US Tech Risk Control 5.5\% Index}
 \fancyhead[R]{\footnotesize\color{grey}Portfolio Management -- Group Project}
 \fancyfoot[C]{\footnotesize\color{grey}\thepage}
 \fancypagestyle{first}{\fancyhf{}\fancyfoot[C]{\footnotesize\color{grey}\thepage}}
@@ -53,254 +55,206 @@
 \thispagestyle{first}
 
 % ================= TITLE =================
-\begin{center}\color{black}
-{\fontsize{20}{24}\selectfont\bfseries US Tech Volatility Targeting}\par\vspace{4pt}
-{\large Dynamic risk management for a technology equity portfolio}\par\vspace{8pt}
-Fatima Ezzahra El Mouden \quad Fatima Zohra El Ayadi \quad Reda Salhi \quad Aymane El Yousfi\par\vspace{3pt}
-{\small Portfolio Management \textperiodcentered{} Group project \textperiodcentered{} January 2027}
-\end{center}
-\vspace{-4pt}\noindent{\color{black}\rule{\linewidth}{0.8pt}}\vspace{2pt}
+\noindent\begin{tikzpicture}
+  \node[inner sep=0,anchor=south west] at (0,0) {\eqphoto[-0.15]{\linewidth}{2.6cm}{manhattan_dusk}};
+  \fill[navy,opacity=0.5] (0,0) rectangle (\linewidth,2.6cm);
+  \fill[navy,path fading=eqfaderight] (-0.3pt,0) rectangle (0.8\linewidth,2.6cm);
+  \fill[teal] (0,0) rectangle (\linewidth,-0.08cm);
+  \node[anchor=north east,inner sep=0] at ([xshift=-0.35cm]\linewidth,2.3cm) {\eqlogo[white]{0.42cm}};
+  \node[anchor=north west,text width=0.8\linewidth,align=left,text=white,inner sep=0] at (0.4cm,2.3cm)
+    {{\fontsize{17}{20}\selectfont\bfseries Equilibre US Tech Risk Control 5.5\% Index}\par\vspace{3pt}
+     {US technology growth under a 5.5\% volatility ceiling}\par\vspace{5pt}
+     {\small Fatima Ezzahra El Mouden \quad Fatima Zohra El Ayadi \quad Reda Salhi \quad Aymane El Yousfi}\par\vspace{1pt}
+     {\small\color{white!75!navy}Portfolio Management \textperiodcentered{} Group project \textperiodcentered{} January 2027}};
+\end{tikzpicture}\par\vspace{0pt}
 
 \begin{note}
-\textbf{\color{navy}In one paragraph.} We hold an equally weighted basket of 20 large US
-technology stocks and adjust its exposure every week so that the portfolio runs at a
-\textbf{constant 15\% volatility}; the unused capital earns T-bill rates. From January 2016
-to November 2026, net of costs, the strategy delivered almost the index return with
-\textbf{two thirds of its risk}, and roughly \textbf{halved the losses} of the COVID crash
-and the 2022 sell-off. We test the same rules on \textbf{US health care equipment} stocks:
-there, the risk target is also met and crash losses are cut, but the Sharpe ratio
-\textbf{falls}, because that sector's losses came either as a fast V-shaped crash or as a
-slow decline with normal volatility. Volatility targeting is not a universal improvement;
-it works where large losses come with high volatility, as in technology. A concentrated
-Top-5 momentum version of the tech basket does not improve the result either.
+\textbf{\color{navy}In one paragraph.} We design a rules-based index that holds the 20 leading US technology
+stocks, grouped into four sector sub-indices, plus 3-month T-bills. Every week an algorithm sets the sector
+weights from the historical volatility of each sector and the correlations between them (equal risk
+contribution), then scales the equity position so that expected volatility is \textbf{5.5\%}; the rest goes
+to T-bills. When equity volatility spikes, the index cuts its exposure and shifts towards the risk-free asset.
+From January 2016 to November 2026, net of costs, it returned \textbf{7.5\% a year with 5.6\% volatility},
+a Sharpe ratio of \textbf{0.92} (Nasdaq-100: 0.76) and a worst fall of \textbf{$-$8.5\%} (Nasdaq-100: $-$35\%).
+Its purpose is to be the underlying of a \textbf{2-year capital-protected twin win}: its barrier options pay
+only if the index stays in a corridor, which a stable volatility makes likely. Of 107 notes issued monthly,
+\textbf{85\%} paid on the index, against 5\% for the same note on the Nasdaq-100.
 \end{note}
 
 % ================= 1 =================
 \section{Strategy design and client target}
 
 \begin{minipage}[t]{0.47\linewidth}
-\sub{Investment question.} Can we keep portfolio volatility stable while still capturing
-the long-term upside of US technology stocks, and does the answer depend on the sector?
+\sub{Investment question.} Can we deliver US tech exposure inside a cautious 5--6\% volatility envelope,
+and keep it there whatever the market does?
 
-\sub{Client target.} Private-banking clients, family offices and multi-asset managers
-who want a long-term (5+ years) technology allocation but cannot tolerate the $-$35\% to
-$-$40\% drawdowns of a pure tech holding. The mandate is a \textbf{risk budget of 15\%
-volatility}, not beating the index every year.
+\sub{Client target.} A bank structuring desk and its distributors (life-insurance unit-linked funds, private
+banks). The bank needs an underlying with a \textbf{stable, known volatility} to price and hedge
+capital-protected barrier notes; the end client is a cautious saver who wants tech returns with the capital protected.
 
-\sub{Universes.} Both are the largest US stocks of their sector at 31-Dec-2015, frozen
-with the information available at that date. The tech list keeps later laggards (INTC,
-IBM, CSCO) and excludes later winners that were small in 2015 (AMD, TSLA, PLTR), which
-limits \textbf{survivorship bias}. In health care equipment, 7 of the 21 largest names are
-no longer listed (acquired or taken private: STJ, BCR, VAR, HRC, ABMD, HOLX, MASI) and have
-no data: the comparison universe keeps the 14 survivors.
+\sub{Why 5.5\%.} The middle of the cautious-fund range (3--8\%), low enough to stay inside a note's barriers, high
+enough to keep about 29\% in equities on average.
 \end{minipage}\hfill
-\begin{minipage}[t]{0.49\linewidth}
-\vspace{0pt}\small
-\rowcolors{2}{white}{rowgrey}
+\begin{minipage}[t]{0.5\linewidth}
+\small
 \begin{tabularx}{\linewidth}{@{\hspace{4pt}}l X@{}}
 \thead \hd{Parameter} & \hd{Choice} \\
-Main universe & 20 US tech stocks, equal weight (5\% each) \\
-Benchmark & Nasdaq-100 (QQQ, total return) \\
-Comparison & 14 US health care equipment stocks, equal weight (7.1\%); benchmark IHI \\
-Variant & Top-5 tech stocks by 6-month momentum, re-selected weekly, momentum-weighted (cap 40\%) \\
-Period & 04-Jan-2016 -- 27-Nov-2026 (warm-up 2013--15) \\
-Style & Systematic, long-only \\
-Rebalancing & Weekly, Friday close \\
-Cash leg & 3-month US T-bills \\
-\end{tabularx}\\[3pt]
-\footnotesize\color{grey}\textbf{Tech:} AAPL, MSFT, GOOGL, AMZN, META, ORCL, INTC, CSCO,
-IBM, QCOM, TXN, AVGO, ADBE, CRM, NFLX, PYPL, ACN, NVDA, AMAT, MU.
-\textbf{Health:} ABT, MDT, SYK, BDX, BSX, ISRG, ZBH, BAX, EW, IDXX, RMD, TFX, STE, DXCM.
+Universe & 20 largest US tech stocks at 31-Dec-2015, fixed \\
+\rowcolor{rowgrey} Underlyings & 4 equal-weight sector indices: Semis (7), Software (4), Internet (5), Hardware \& IT services (4) \\
+Risk-free & 3-month US T-bills (\texttt{\^{}IRX}) \\
+\rowcolor{rowgrey} Benchmark & Nasdaq-100 (QQQ, total return), for reference \\
+Target & 5.5\% volatility, as a ceiling \\
+\rowcolor{rowgrey} Rebalancing & Weekly, Friday close; no leverage \\
+Backtest & 4-Jan-2016 to 27-Nov-2026, 10 bp costs \\
+\end{tabularx}
 \end{minipage}
 
 % ================= 2 =================
 \section{Methodology}
+At the close of each Friday $\tau$, using data up to $\tau$ only (trades earn returns from Monday):
+\begin{enumerate}[nosep,leftmargin=1.4em,label=\textbf{\color{teal}\arabic*.}]
+\item \textbf{Covariance.} $\Sigma_\tau$ = annualised sample covariance of the four sector returns over 60 days. It
+holds every volatility $\sigma_j$ and every correlation $\rho_{ij}$.
+\item \textbf{Equal risk contribution.} Relative weights $x$ ($\sum x_j=1$, $x_j>0$) such that each sector
+supplies a quarter of the risk: $x_j(\Sigma x)_j=\tfrac14\,x^\top\Sigma x$. Solved by coordinate descent on
+$\min_y \tfrac12 y^\top\Sigma y-\sum_j\tfrac14\ln y_j$ (unique solution).
+\item \textbf{Volatility estimate.} $\hat\sigma_\tau=\max\big(\sqrt{x^\top\Sigma^{(20)}x},\ \sqrt{x^\top\Sigma^{(60)}x}\big)$:
+cut fast, rebuild slowly.
+\item \textbf{Exposure.} $k_\tau=\min(1,\ 5.5\%/\hat\sigma_\tau)$; weights $w_j=k_\tau x_j$; T-bills $1-k_\tau$.
+\item \textbf{Index level.} Weights drift between Fridays; turnover $\sum_j|w_j^{\text{target}}-w_j^{\text{drift}}|$
+(plus quarterly sub-index resets) costs 10 bp: $I_t=I_{t-1}(1+\sum_j w_jR_{j,t}+w_{\text{cash}}r_{f,t})(1-0.001\,TO_t)$.
+\end{enumerate}
+\textbf{Example.} On 20 March 2020 sector volatilities were 49--71\%, the average correlation 0.94 and
+$\hat\sigma=93.5\%$, so $k=5.9\%$ and 94\% sat in T-bills. On 7 April 2017 (correlation 0.45, $\hat\sigma=7.4\%$) $k=74\%$.
 
-\begin{minipage}[t]{0.55\linewidth}
-\sub{Step 1 -- estimate risk.} 20-day realised volatility of the basket held:
-\[\hat\sigma_t=\sqrt{252}\;\mathrm{std}\left(r_{t-19},\dots,r_t\right)\]
-\sub{Step 2 -- set exposure} every Friday, the rest in T-bills:
-\[
-\boxed{L_t=\min\!\left(1,\ \frac{\sigma_{\text{target}}}{\hat\sigma_t}\right)}\qquad
-R_{p,t+1}=L_t\,R_{t+1}+(1-L_t)\,r_{f,t+1}-c_t
-\]
-\sub{Why it should work.} Moreira \& Muir (2017): volatility is persistent but is not
-compensated by higher returns, so cutting exposure when volatility spikes should improve
-risk-adjusted performance. The sector comparison tests whether this holds outside tech.
-\end{minipage}\hfill
-\begin{minipage}[t]{0.41\linewidth}
-\vspace{0pt}
-\begin{note}[left=5pt]
-\small\textbf{\color{navy}Three strategies, run on each universe}
-\begin{itemize}
-\item \textbf{S1 Buy \& Hold} -- always 100\% invested (reference)
-\item \textbf{S2 Vol Target} -- \up{15\% volatility target}, our strategy
-\item \textbf{S3 Conditional} -- fully invested unless volatility exceeds its
-80\textsuperscript{th} historical percentile, then scaled down
-\end{itemize}
-\vspace{2pt}
-\textbf{\color{navy}Backtest integrity}
-\begin{itemize}
-\item No look-ahead: decide at the close using prices up to that close, earn from the next day
-\item Weights drift between rebalances
-\item 10\,bp cost per unit of turnover
-\end{itemize}
-\end{note}
-\end{minipage}
+\textbf{Comparison strategies.} \emph{Single signal}: the 20 stocks as one basket, same 5.5\% rule.
+\emph{Static mix}: a constant 22\% basket / 78\% T-bills, chosen with hindsight to match the index's volatility.
+\emph{US Tech 20}: the basket fully invested. \emph{Nasdaq-100}: buy and hold.
 
 % ================= 3 =================
-\needspace{8\baselineskip}
 \section{Constraints}
 \small
-\rowcolors{2}{white}{rowgrey}
-\begin{tabularx}{\linewidth}{@{\hspace{4pt}}>{\hsize=.62\hsize}X >{\hsize=.88\hsize}X >{\hsize=1.2\hsize}X >{\hsize=1.15\hsize}X >{\hsize=1.15\hsize}X@{}}
-\thead \hd{Constraint} & \hd{Rule} & \hd{S2, tech (20 stocks)} & \hd{S2, health equipment} & \hd{S2, tech Top-5} \\
-Leverage & Long-only, exposure 0--100\% & Average 75\%, low 15\% (Mar 2020) & Average 83\%, low 16\% (Apr 2020) & Average 56\% \\
-Concentration & At most 5\% per stock & 5\%: met & \dn{7.1\%} (only 14 names) & \dn{Up to 40\%} \\
-Liquidity & Position $<$ 5\% of daily traded value (\$500m fund) & 3\% for the least liquid (PYPL, \$830m/day) & \dn{37\%} for TFX (\$97m/day): capacity $\approx$\$70m & \dn{24\%} for PYPL at the cap \\
-Turnover & $\le$ 400\% a year, costs $\le$ 0.5\% & \up{343\%}, \up{0.3\%} & \up{298\%}, \up{0.3\%} & \dn{1{,}113\%}, \dn{1.1\%} \\
-Tracking error & Reported, not capped & 11.5\% vs QQQ & 9.3\% vs IHI & 14.8\% vs QQQ \\
+\begin{tabularx}{\linewidth}{@{\hspace{4pt}}>{\hsize=.7\hsize}X >{\hsize=1.25\hsize}X >{\hsize=.55\hsize}X >{\hsize=1.5\hsize}X@{}}
+\thead \hd{Constraint} & \hd{Rule} & \hd{Limit} & \hd{Index, 2016--2026} \\
+Leverage & Sum of equity weights & $\le$100\% & Highest 74\% (Apr 2017), lowest 5\% (Mar 2020) \\
+\rowcolor{rowgrey} Concentration & Weight of one stock & $\le$10\% & Highest 5.6\%, average 1.5\% \\
+Liquidity & Trade / daily value traded (\$500m fund) & $\le$5\% & 2.6\% at worst (PayPal); capacity $\approx$\$1bn \\
+\rowcolor{rowgrey} Turnover & Traded value per year & $\le$400\% & 132\%; cost drag 0.13\% a year \\
+Tracking error & vs Nasdaq-100 & reported & 18.0\%: by design, 71\% in cash on average \\
 \end{tabularx}
 \normalsize
 
 % ================= 4 =================
 \section{Data}
-Daily dividend- and split-adjusted prices from \textbf{Yahoo Finance} (\texttt{yfinance})
-for the 34 stocks, QQQ, IHI (iShares U.S. Medical Devices ETF) and the 13-week T-bill yield
-(\texttt{\^{}IRX}), January 2013 to November 2026, cached locally for reproducibility. The
-backtest is written in Python (\texttt{pandas}, \texttt{numpy}), runs with one command and
-keeps all parameters in one configuration file.
+Daily split- and dividend-adjusted prices (Yahoo Finance) for the 20 stocks and QQQ, and the 13-week T-bill
+yield, January 2013 to November 2026; 2013--2015 only warm up the estimates. The constituent list uses only
+information of 31-Dec-2015: later laggards (Intel, IBM, Cisco) stay in, later winners that were small then (AMD)
+are left out. Average daily traded values over the last 12 months give the liquidity analysis.\par\vspace{3pt}
+\noindent\foreach \t in {NVDA,AVGO,INTC,QCOM,TXN,AMAT,MU,MSFT,ORCL,ADBE,CRM,GOOGL,AMZN,META,NFLX,PYPL,AAPL,CSCO,IBM,ACN}{\eqco[0.8cm]{\t}{0.26cm}\hfill}\unskip\par
 
 % ================= 5 =================
-\section{Results: US technology}
-
-\begin{center}\small
-\rowcolors{2}{white}{rowgrey}
-\begin{tabular}{@{\hspace{4pt}}l r S r r@{\hspace{4pt}}}
-\thead \hd{Net of 10\,bp costs} & \hd{S1 Buy \& Hold} & \hd{S2 Vol Target 15\%} & \hd{S3 Conditional} & \hd{Nasdaq-100} \\
-Annual return (CAGR) & 24.3\% & \textbf{17.4\%} & 20.9\% & 18.4\% \\
-Realised volatility & 24.9\% & \up{15.7\%} & 20.5\% & 22.5\% \\
-Sharpe ratio & 0.91 & \up{0.96} & 0.92 & 0.76 \\
-Sortino ratio & 1.19 & \textbf{1.27} & 1.23 & 0.98 \\
-Maximum drawdown & \dn{$-$40.9\%} & \up{$-$22.6\%} & $-$34.4\% & \dn{$-$35.1\%} \\
-Worst month & $-$15.5\% & \textbf{$-$9.9\%} & $-$12.1\% & $-$13.6\% \\
-Beta vs Nasdaq-100 & 1.07 & \textbf{0.61} & 0.84 & 1.00 \\
-Average exposure & 100\% & \textbf{75\%} & 92\% & 100\% \\
-Turnover (one-way, p.a.) & 135\% & \textbf{343\%} & 238\% & 0\% \\
-\$100 invested becomes & \$1{,}065 & \textbf{\$575} & \$785 & \$628 \\
+\needspace{12\baselineskip}
+\section{Results}
+\begin{table}[H]\centering\small
+\caption{Performance, 4 January 2016 -- 27 November 2026, net of 10 bp costs}
+\begin{tabular}{@{}l S r r r r@{}}
+\thead \hd{} & \hd{Index} & \hd{Single signal} & \hd{Static mix} & \hd{US Tech 20} & \hd{Nasdaq-100} \\
+Return a year (CAGR) & \textbf{7.5\%} & 7.5\% & 7.5\% & 25.5\% & 18.4\% \\
+\rowcolor{rowgrey} Volatility & \textbf{5.6\%} & 5.5\% & 5.6\% & 25.0\% & 22.5\% \\
+Sharpe ratio & \textbf{0.92} & 0.93 & 0.93 & 0.94 & 0.76 \\
+\rowcolor{rowgrey} Maximum drawdown & \up{$-$8.5\%} & $-$8.1\% & $-$9.7\% & \dn{$-$40.7\%} & \dn{$-$35.1\%} \\
+Worst month & $-$4.0\% & $-$4.0\% & $-$3.5\% & $-$15.3\% & $-$13.6\% \\
+\rowcolor{rowgrey} 3-month vol within 4.5--6.5\% & \up{67\%} & 65\% & 31\% & 0\% & 0\% \\
+Highest 3-month volatility & 9.1\% & 8.9\% & 14.9\% & 68.2\% & 60.1\% \\
+\rowcolor{rowgrey} Average equity exposure & 29\% & 26\% & 22\% & 100\% & 100\% \\
+Turnover a year & 132\% & 107\% & 32\% & 42\% & -- \\
+\rowcolor{rowgrey} \$100 became & \$220 & \$220 & \$221 & \$1,179 & \$628 \\
 \end{tabular}
-\captionof{table}{US tech, 04-Jan-2016 to 27-Nov-2026. Sharpe uses returns in excess of T-bills.}
-\end{center}
+\end{table}
 
 \begin{figure}[H]\centering
-\includegraphics[width=0.84\linewidth]{02_exposure_through_time.png}
-\caption{Top: estimated volatility of the tech basket vs the 15\% target. Bottom: equity
-exposure. The 15\% strategy cut exposure to 15\% in March 2020, about 30\% in 2022 and 38\%
-in April 2025, then returned to full exposure as markets calmed.}
+\includegraphics[height=5.6cm]{01b_growth_index_vs_nasdaq_c.png}\par\vspace{6pt}
+\includegraphics[height=6.8cm]{03_vol_control_c.png}
+\caption{Top: growth of 100 (log scale). Bottom: 3-month realised volatility of the Nasdaq-100 and of the index with its 5.5\% ceiling.}
 \end{figure}
 
-\sub{Robustness.} A 60-day window (Sharpe 0.88, turnover 180\%), an EWMA estimator with
-$\lambda=0.94$ (0.94) and costs of 25\,bp (0.92) give similar results. A fixed mix of 62\%
-equities and 38\% T-bills with the same volatility as S2 reaches only 0.90, with a
-$-$26.9\% maximum drawdown: in tech, \emph{timing} the exposure adds value beyond simply
-holding less equity.
+\sub{The ceiling held.} Realised volatility was 5.6\% over the period and 4.8--6.4\% in every calendar year,
+while the Nasdaq-100 ranged from 10\% to 36\%. Two thirds of all 3-month windows stayed within one point of
+the target; the worst was 9.1\% in March 2020, when volatility rose faster than a weekly rule can react.
+
+\sub{Crashes were absorbed.} COVID (Feb--Mar 2020): \up{$-$5.3\%} vs \dn{$-$27.2\%}, as exposure fell from 32\%
+to 6\% in five weeks. 2022 sell-off: \up{$-$6.4\%} vs \dn{$-$34.7\%}, with 12--20\% invested most of the year.
+April 2025 tariff shock: $-$6.2\% vs $-$22.7\%. The cost is in rallies: +26.7\% in the 2023--24 AI rally vs +90.7\%.
+
+\sub{Where the return came from.} Each sector contributed 1.2--1.8 points a year and T-bills 1.6 points
+(3--3.5 points since 2023). Equal risk gave semiconductors, the most volatile sector, only 19.5\% of the mix
+(35\% of the stocks) and hardware \& IT services 33\%.
 
 % ================= 6 =================
-\needspace{14\baselineskip}
-\section{Sector comparison: US health care equipment}
+\section{What the rules add, and robustness}
+\sub{Honest comparison.} A fixed 22\% tech mix had the same return and Sharpe ratio. Volatility targeting did
+not raise the return per unit of risk over this decade, in line with the evidence for single equity markets.
+It adds \textbf{control}: the fixed mix's yearly volatility ranged from 2.9\% to 8.6\% (index 4.8--6.4\%), its
+3-month peak was 14.9\% (9.1\%), and its 22\% share could only be chosen with hindsight. The single-signal
+version gives the same headline numbers; the four-sector step spreads the risk evenly instead of letting
+semiconductors dominate.
 
-\begin{center}\small
-\rowcolors{2}{white}{rowgrey}
-\begin{tabular}{@{\hspace{4pt}}l r S r r@{\hspace{4pt}}}
-\thead \hd{Health equipment, net} & \hd{S1 Buy \& Hold} & \hd{S2 Vol Target 15\%} & \hd{S3 Conditional} & \hd{IHI} \\
-Annual return (CAGR) & 12.9\% & \textbf{9.1\%} & 10.5\% & 10.4\% \\
-Realised volatility & 20.7\% & \up{15.1\%} & 17.4\% & 20.0\% \\
-Sharpe ratio & \textbf{0.58} & \dn{0.50} & 0.53 & 0.48 \\
-Maximum drawdown & \dn{$-$35.1\%} & \up{$-$25.0\%} & $-$27.1\% & \dn{$-$33.2\%} \\
-Average exposure & 100\% & 83\% & 93\% & 100\% \\
-\$100 invested becomes & \$373 & \textbf{\$258} & \$297 & \$292 \\
-\end{tabular}
-\captionof{table}{US health care equipment, same rules and period. Benchmark: IHI.}
-\end{center}
-
-\begin{figure}[H]\centering
-\includegraphics[width=0.92\linewidth]{07_tech_vs_health.png}
-\caption{Left: growth of \$100, tech (solid) vs health care equipment (dotted). Right:
-risk/return of every strategy. In tech, the 15\% target sits above the line joining cash
-and buy and hold; in health care equipment it sits below.}
-\end{figure}
-
-\begin{center}\small
-\rowcolors{2}{white}{rowgrey}
-\begin{tabular}{@{\hspace{4pt}}l r S r r S r@{\hspace{4pt}}}
-\thead \hd{Episode} & \hd{S1 tech} & \hd{S2 tech} & \hd{QQQ} & \hd{S1 health} & \hd{S2 health} & \hd{IHI} \\
-COVID crash (Feb--Mar 2020) & \dn{$-$27.3\%} & \up{$-$13.0\%} & $-$27.2\% & \dn{$-$34.5\%} & \up{$-$17.2\%} & $-$32.5\% \\
-Rebound (24 Mar--Dec 2020) & +83.4\% & +27.1\% & -- & +77.9\% & \dn{+24.3\%} & -- \\
-Sell-off (Nov 2021--Dec 2022) & \dn{$-$36.5\%} & \up{$-$20.1\%} & $-$34.7\% & $-$18.4\% & $-$12.7\% & $-$19.7\% \\
-Rally (Jan 2023--Jul 2024) & +109.6\% & +76.0\% & +90.7\% & +11.4\% & +8.4\% & +6.5\% \\
-Tariff shock (Feb--Apr 2025) & \dn{$-$25.5\%} & \up{$-$15.4\%} & $-$22.7\% & $-$13.0\% & $-$12.3\% & $-$15.5\% \\
-\end{tabular}
-\captionof{table}{Cumulative return during stress and rally episodes, both sectors.}
-\end{center}
-
-\sub{Why the two sectors differ.} The rule meets its target in both (15.1\% realised
-volatility in health care) and halves the COVID loss in both. The difference is in
-\emph{how} each sector lost money. In tech, the large drawdown (2022) came with
-volatility that stayed high for months, so the strategy was underweight during most of
-the fall. In health care equipment, the largest S1 loss was the COVID crash: five weeks,
-followed by a very fast recovery that S2, still underweight, largely missed (+24\%
-against +78\%). The rest of the period was a slow decline from 2021 to 2026 with normal
-volatility, which the rule does not detect: S2's own maximum drawdown ($-$25\%) runs from
-September 2021 to May 2026. A fixed 72\% equity mix with the same volatility does better
-than S2 (Sharpe 0.58 vs 0.50). Daily returns of the two baskets are correlated at 0.65.
+\sub{Robustness.} Sharpe stays between 0.87 and 0.94 and the maximum drawdown between 8.2\% and 9.2\% across
+covariance windows of 20 to 250 days, daily or monthly rebalancing, inverse-volatility or equal sector
+weights, and costs of 0 to 25 bp. Using only the 20-day or only the 60-day estimate lets volatility drift to
+6.3\% and 6.1\%: the maximum rule is what holds the target. Removing Nvidia, and Broadcom too, still gives
+7.2\% a year at 5.5\% volatility (Sharpe 0.87).
 
 % ================= 7 =================
-\section{Concentrated tech variant: Top-5 momentum}
-
-Each Friday the 5 tech stocks with the highest 6-month return are bought in proportion to
-their momentum (cap 40\%, equal weights when one momentum is negative), and the same
-exposure rules apply. Buy and hold rises to 35.2\% a year but with 34\% volatility and a
-$-$48\% maximum drawdown. Once volatility-targeted, S2 returns 17.2\% (vs 17.4\%) with a
-lower Sharpe ratio (0.91 vs 0.96), 1{,}113\% turnover (vs 343\%) and 1.1\% annual costs. It
-lost more than the full basket in 2022 ($-$22.7\% vs $-$20.1\%) and breaks the
-concentration, liquidity and turnover limits. Equal weights, no cap, or 3-month momentum
-give Sharpe ratios of 0.91 to 0.97; at 25\,bp costs it falls to 0.81.
-
-% ================= 8 =================
-\needspace{14\baselineskip}
-\section{Conclusion}
-
-\begin{minipage}[t]{0.49\linewidth}
-\sub{What we learn}
-\begin{itemize}
-\item \textbf{The risk target is delivered} in both sectors (15.7\% tech, 15.1\% health).
-\item \textbf{In tech, it improves the trade-off:} Sharpe 0.96 vs 0.91 for buy and hold and
-0.76 for the Nasdaq-100; drawdowns about halved.
-\item \textbf{In health care equipment, it does not:} Sharpe 0.50 vs 0.58. Losses were too
-fast (2020) or too calm (2021--26) for a volatility signal.
-\item Picking the 5 strongest tech stocks adds trading, not risk-adjusted return.
-\end{itemize}
+\needspace{10\baselineskip}
+\section{Use case: a 2-year capital-protected twin win}
+\begin{minipage}[t]{0.5\linewidth}
+\small
+\begin{tabular}{@{}l S r@{}}
+\thead \hd{Per 100 invested} & \hd{Index (ER)} & \hd{Nasdaq-100} \\
+Zero-coupon bond, rate 4.15\% & 92.0 & 92.0 \\
+\rowcolor{rowgrey} Fees, 1\% a year & 2.0 & 2.0 \\
+Option budget & 6.0 & 6.0 \\
+\rowcolor{rowgrey} Call up-and-out at +20\% & 2.57 & 0.41 \\
+Put down-and-out at $-$7\% & 0.28 & 0.02 \\
+\rowcolor{rowgrey} \textbf{Participation} & \textbf{210\%} & \textbf{1,399\%} \\
+Notes that paid; return a year & 85\%; 7.4\% & 5\%; 1.5\% \\
+\end{tabular}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.47\linewidth}
-\sub{Limitations and next steps}
-\begin{itemize}
-\item Static universes; strong winners (NVDA, AVGO) explain part of the tech lead over
-QQQ; 7 health names are missing because they were acquired.
-\item No leverage: the strategy can only reduce risk.
-\item Health care equipment basket: 7.1\% per name and a capacity of about \$70m.
-\item Next: leverage up to 1.5$\times$ in calm markets, a trend filter for slow
-declines, inverse-volatility weights, annual reconstitution.
-\end{itemize}
+\small
+The note repays 100\% plus $P\times|ER_T/ER_0-1|$, each side only if its barrier (daily close) was never
+touched. Monte Carlo: 200,000 driftless paths on the excess-return index at 7\% vol; a vanilla call on the same
+paths matches Black--Scholes (3.63). The index drifts up, so the +20\% barrier was hit in 15\% of the 107 notes
+against 6\% priced. At 2\% rates the participation would fall to 65\%.
 \end{minipage}
 
+\begin{figure}[H]\centering
+\includegraphics[width=0.56\linewidth]{02_allocation_c.png}
+\caption{Index weights at each weekly rebalancing. Average: 29\% equities, 71\% T-bills; 6\% in March 2020, 74\% in April 2017, 15\% on 27 November 2026.}
+\end{figure}
+
+% ================= 8 =================
+\section{Limitations and conclusion}
+\begin{itemize}
+\item One strong decade for US tech; the 0.92 Sharpe ratio will not repeat by default. The stable 5.5\% volatility does not depend on tech rising.
+\item The ceiling is not a wall: sudden shocks from calm markets cost 6\% (April 2025); there is no floor.
+\item One sector, one country; correlations reach 0.94 in crashes, so only cash protects.
+\item The live index needs an annual constituent review; the note price is an indication, not a dealer quote.
+\end{itemize}
+
 \begin{note}
-\textbf{\color{navy}Our proposition.} US technology growth with about two thirds of the
-index's risk: a tech allocation clients can hold through a crash. We recommend S2
-(15\% target) on the 20-stock tech basket. We do not
-recommend applying the same rule to health care equipment, where a fixed equity weight
-does better.
+\textbf{\color{navy}Our proposition.} Launch Equilibre US Tech Risk Control 5.5\% as the underlying of a 2-year,
+100\%-capital-protected twin win: 210\% of the move, up or down, inside $-$7\% / +20\%, a structure that only works
+on a volatility the issuer can promise (85\% of monthly notes paid, against 5\% on the Nasdaq-100). Next steps: publish the rulebook and a daily level,
+add the annual review, and confirm the pricing volatility with two dealers.
 \end{note}
 
-{\footnotesize\color{grey}\textbf{Reference.} Moreira, A. and Muir, T. (2017),
-``Volatility-Managed Portfolios'', \emph{Journal of Finance}, 72(4), 1611--1644.}
+{\footnotesize\color{grey}\textbf{References.} Moreira, A. and Muir, T. (2017), ``Volatility-Managed Portfolios'',
+\emph{Journal of Finance}, 72(4), 1611--1644. Harvey, C. R. et al.\ (2018), ``The Impact of Volatility
+Targeting'', \emph{Journal of Portfolio Management}, 45(1), 14--33. Maillard, S., Roncalli, T. and Teïletche, J.
+(2010), ``The Properties of Equally Weighted Risk Contribution Portfolios'', \emph{Journal of Portfolio
+Management}, 36(4), 60--70. Full rules and results: the Index Handbook.}
+
+{\fontsize{5.5}{6.5}\selectfont\color{grey}\eqcredits\par}
 \end{document}

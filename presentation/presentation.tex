@@ -1,496 +1,577 @@
-% !TEX program = xelatex
-\documentclass[aspectratio=169,11pt]{beamer}
-\usepackage{lmodern}               % scalable maths fonts
-\usepackage{fontspec}            % compile with XeLaTeX (latexmkrc in this folder)
-\setmainfont{Georgia}[Scale=0.9]
-\setsansfont{Georgia}[Scale=0.9]
-\renewcommand{\familydefault}{\rmdefault}
-\usepackage{booktabs,amsmath,graphicx,colortbl}
-\usepackage[table]{xcolor}
+\documentclass[aspectratio=169,10pt]{beamer}
+% Compile with XeLaTeX (latexmkrc sets $pdf_mode = 5)
+\usepackage{fontspec}
+\setsansfont{Avenir Next}[BoldFont={Avenir Next Demi Bold}, BoldItalicFont={Avenir Next Demi Bold Italic}]
+\newfontfamily\heavy{Avenir Next Heavy}
+\newfontfamily\demi{Avenir Next Demi Bold}
+\newfontfamily\medium{Avenir Next Medium}
+\newfontfamily\light{Avenir Next Ultra Light}
+\usepackage{booktabs,array,tikz,graphicx,amsmath,amssymb,colortbl}
+\usetikzlibrary{positioning,arrows.meta,calc}
 \graphicspath{{../output/figures/}}
 
-% ------------------------------------------------------------------
-% Theme
-% ------------------------------------------------------------------
-\definecolor{ink}{HTML}{1B2433}
-\definecolor{navy}{HTML}{1F3A5F}
-\definecolor{accent}{HTML}{2E8B78}
-\definecolor{muted}{HTML}{6B7280}
-\definecolor{rule}{HTML}{D9DDE3}
-\definecolor{tint}{HTML}{EEF5F3}
-\definecolor{loss}{HTML}{B23A3A}
+% ------------------------------------------------------------------ brand
+\definecolor{ink}{HTML}{0B1E3F}
+\definecolor{ink2}{HTML}{5B6678}
+\definecolor{accent}{HTML}{F47230}
+\definecolor{sky}{HTML}{257DE0}
+\definecolor{aqua}{HTML}{00B894}
+\definecolor{sand}{HTML}{F2A600}
+\definecolor{rose}{HTML}{EE7FAC}
+\definecolor{paper}{HTML}{F4F6FA}
+\definecolor{line}{HTML}{DCE1EA}
+\definecolor{inksoft}{HTML}{1C3260}
+\input{../assets/equilibre_brand.tex}
 
-\usefonttheme{professionalfonts}
 \setbeamertemplate{navigation symbols}{}
-\setbeamercolor{normal text}{fg=ink,bg=white}
-\setbeamercolor{structure}{fg=navy}
-\setbeamercolor{alerted text}{fg=accent}
-\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
-\setbeamertemplate{itemize item}{\raisebox{0.25ex}{\color{navy}\rule{0.45em}{0.45em}}}
-\setbeamertemplate{itemize subitem}{\color{muted}--}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamerfont{frametitle}{size=\Large}
+\setbeamertemplate{itemize item}{\color{accent}\rule[0.25ex]{0.8ex}{0.8ex}}
+\setbeamertemplate{itemize subitem}{\color{ink2}--}
 \setlength{\leftmargini}{1.1em}
 
+\newcommand{\kickertext}{}
+\newcommand{\kicker}[1]{\renewcommand{\kickertext}{#1}}
 \setbeamertemplate{frametitle}{%
-  \vspace*{0.4cm}%
+  \vspace*{0.45cm}%
   \begin{minipage}{\textwidth}
-    \usebeamerfont{frametitle}\color{navy}\insertframetitle\par
-    \vspace{0.18cm}{\color{rule}\rule{\textwidth}{0.6pt}}
-  \end{minipage}\vspace*{0.1cm}}
-
+  \ifx\kickertext\empty\else{\footnotesize\bfseries\color{accent}\MakeUppercase{\kickertext}}\par\vspace{2pt}\fi
+  {\usebeamerfont{frametitle}\demi\color{ink}\insertframetitle}\par
+  \end{minipage}\vspace{0.1cm}}
+\setbeamersize{text margin left=0.9cm, text margin right=0.9cm}
 \setbeamertemplate{footline}{%
-  \hspace{0.55cm}{\color{rule}\rule{\dimexpr\paperwidth-1.1cm}{0.4pt}}\par\vspace{3pt}
-  \hspace{0.55cm}{\tiny\color{muted}US Tech Volatility Targeting}%
-  \hfill{\tiny\color{muted}\insertframenumber}\hspace{0.55cm}\vspace{6pt}}
+  \hspace*{0.9cm}{\tiny\color{ink2}\eqmark[0.75em]\enspace\textbf{Equilibre Tech 5.5}\quad US tech under a 5.5\% volatility ceiling}%
+  \hfill{\tiny\color{ink2}\insertframenumber}\hspace*{0.9cm}\vspace*{0.35cm}}
 
-\setbeamertemplate{title page}{%
-  \vspace*{1.2cm}
-  {\small\color{accent}\textbf{Portfolio Management}}\par\vspace{8pt}
-  {\fontsize{28}{32}\selectfont\bfseries\color{navy}\inserttitle}\par\vspace{6pt}
-  {\large\color{muted}\insertsubtitle}\par\vspace{14pt}
-  {\color{accent}\rule{1.6cm}{2pt}}\par\vspace{14pt}
-  {\small\color{ink}\insertauthor}\par\vspace{4pt}
-  {\small\color{muted}\insertdate}}
+% dark frames
+\newenvironment{darkframe}{\setbeamercolor{background canvas}{bg=ink}\setbeamercolor{normal text}{fg=white}\setbeamertemplate{footline}{}\usebeamercolor[fg]{normal text}}{}
+% full-bleed photo behind a dark frame: \photobg[ink opacity]{photo}  (use inside darkframe)
+\newcommand{\photobg}[2][0.84]{\setbeamertemplate{background}{\begin{tikzpicture}
+  \node[inner sep=0,anchor=south west] at (0,0) {\eqphoto{\paperwidth}{\paperheight}{#2}};
+  \fill[ink,opacity=#1] (0,0) rectangle (\paperwidth,\paperheight);
+  \fill[ink,path fading=eqfaderight] (0,0) rectangle (0.75\paperwidth,\paperheight);
+  \end{tikzpicture}}}
+% sector card for the universe slide: photo, colour, name, logos
+\newcommand{\sectorcard}[4]{\begin{minipage}[t]{0.235\textwidth}
+  \eqphoto{\linewidth}{1.15cm}{#1}\par\nointerlineskip
+  {\color{#2}\rule{\linewidth}{2.2pt}}\par\vspace{4pt}
+  {\small\demi\color{#2}#3}\par\vspace{5pt}
+  {\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.45}\begin{tabular}{@{}l@{\hspace{0.22cm}}l@{}}#4\end{tabular}}
+  \end{minipage}}
+\newcommand{\clogo}[1]{\eqco[1.45cm]{#1}{0.36cm}}
 
-\setbeamertemplate{blocks}[default]
-\setbeamercolor{block title}{fg=navy,bg=}
-\setbeamercolor{block body}{fg=ink,bg=}
-
-\newcommand{\pos}[1]{\textcolor{accent}{\textbf{#1}}}
-\newcommand{\loss}[1]{\textcolor{loss}{#1}}
-\newcommand{\kicker}[1]{{\footnotesize\color{muted}\MakeUppercase{#1}}\par\vspace{3pt}}
-\newcommand{\bigfig}[2]{\begin{minipage}[t]{0.31\linewidth}\centering
-  {\fontsize{26}{30}\selectfont\bfseries\color{navy}#1}\par\vspace{4pt}
-  {\small\color{muted}#2}\end{minipage}}
-\newcommand{\src}[1]{\par\vspace{2pt}{\scriptsize\color{muted}#1}}
+% building blocks
+\newcommand{\bignum}[3]{% value, label, sub
+  \begin{minipage}[t]{\linewidth}
+  {\heavy\fontsize{34}{36}\selectfont\color{#3}#1}\par\vspace{3pt}
+  {\small\bfseries #2}\par
+  \end{minipage}}
+\newcommand{\card}[3][paper]{% bg, width, content
+  \tikz\node[fill=#1,rounded corners=3pt,inner sep=9pt,text width=#2,align=left]{#3};}
+\newcommand{\pilltag}[2][accent]{\tikz[baseline=(t.base)]\node[fill=#1,text=white,rounded corners=2pt,inner sep=2.5pt,font=\scriptsize\bfseries](t){#2};}
+\newcommand{\muted}[1]{{\color{ink2}#1}}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-\newcolumntype{H}{>{\columncolor{tint}}r}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\renewcommand{\arraystretch}{1.25}
 
-\title{US Tech Volatility Targeting}
-\subtitle{Keeping technology exposure at a constant level of risk}
-\author{Fatima Ezzahra El Mouden \quad Fatima Zohra El Ayadi \quad Reda Salhi \quad Aymane El Yousfi}
-\date{9 January 2027}
+\title{Equilibre US Tech Risk Control 5.5\% Index}
 
 \begin{document}
 
+% =================================================================== 1 cover
+\begin{darkframe}
 \begin{frame}[plain]
-\titlepage
+\begin{tikzpicture}[remember picture,overlay]
+  \node[inner sep=0,anchor=north east] at (current page.north east) {\eqphoto[0.6]{0.66\paperwidth}{\paperheight}{manhattan_dusk}};
+  \fill[ink,opacity=0.30] ([xshift=-0.66\paperwidth]current page.north east) rectangle (current page.south east);
+  \fill[ink,path fading=eqfaderight] ([xshift=-0.665\paperwidth]current page.north east) rectangle ([xshift=-0.22\paperwidth]current page.south east);
+  \fill[ink,path fading=eqfadeup] (current page.south west) rectangle ([yshift=3.2cm]current page.south east);
+  \node[anchor=north east,inner sep=0] at ([xshift=-0.9cm,yshift=-0.55cm]current page.north east) {\eqlogo[white]{0.55cm}};
+  \fill[accent] ([xshift=0.9cm,yshift=-1.25cm]current page.north west) rectangle ++(1.4cm,0.12cm);
+  \node[anchor=north west,text=white,font=\footnotesize\bfseries] at ([xshift=0.9cm,yshift=-1.55cm]current page.north west)
+     {INDEX PROPOSAL \;·\; PORTFOLIO MANAGEMENT, PART 4};
+  \node[anchor=south east,font=\heavy\fontsize{100}{100}\selectfont,text=white,opacity=0.22] at ([xshift=-0.5cm,yshift=0.2cm]current page.south east) {5.5\%};
+  \node[anchor=north west,text width=10.5cm,align=left] at ([xshift=0.9cm,yshift=-2.5cm]current page.north west)
+     {{\demi\fontsize{32}{38}\selectfont\color{white}US tech growth.\\{\color{accent}A 5.5\% risk ceiling.}}\par\vspace{14pt}
+      {\large\color{white}\medium Equilibre US Tech Risk Control 5.5\% Index}};
+  \node[anchor=south west,text width=12cm,align=left,font=\footnotesize] at ([xshift=0.9cm,yshift=0.8cm]current page.south west)
+     {\color{white}Fatima Ezzahra El Mouden \;·\; Fatima Zohra El Ayadi \;·\; Reda Salhi \;·\; Aymane El Yousfi\\[3pt]
+      \color{white!65!ink}9 January 2027};
+\end{tikzpicture}
+\end{frame}
+\end{darkframe}
+
+% =================================================================== 2 the problem
+\kicker{The problem}
+\begin{frame}{Everyone wants US tech. Few can live with its falls.}
+\vspace{4pt}
+\begin{columns}[T]
+\column{0.31\textwidth}
+\bignum{+18\%}{a year for the Nasdaq-100 since 2016}{accent}\par\vspace{6pt}
+\muted{\small \$100 became \$628.}
+\column{0.31\textwidth}
+\bignum{$-$35\%}{in 2022, peak to trough}{ink}\par\vspace{6pt}
+\muted{\small Two years to get back to the peak.}
+\column{0.31\textwidth}
+\bignum{60\%}{volatility in March 2020}{ink}\par\vspace{6pt}
+\muted{\small Normal is 15--20\%. Risk is not stable.}
+\end{columns}
+\vspace{18pt}
+\card[paper]{0.92\textwidth}{\large A cautious saver does not buy a 22\%-volatility asset.
+They buy a \textbf{protected product} or a \textbf{balanced fund}, with volatility around \textbf{5\%}.\\[3pt]
+\normalsize\muted{The question: can we give them US tech inside that 5\% box?}}
 \end{frame}
 
-% ------------------------------------------------------------------
-\begin{frame}{US tech has paid off, but its drawdowns are hard to hold}
-\begin{columns}[T,onlytextwidth]
-\column{0.36\textwidth}
-\kicker{Equal-weight US tech basket, 2016--2026}
-\begin{itemize}
-\item 24.3\% a year: \$100 became \$1{,}065
-\item Maximum drawdown of \loss{$-$41\%}
-\item \loss{$-$27\%} in five weeks in 2020
-\end{itemize}
-\vspace{8pt}
-\kicker{Our question}
-Can we hold volatility constant and still capture most of the upside?
-\column{0.6\textwidth}
-\includegraphics[width=\linewidth]{04_drawdowns.png}
+% =================================================================== 3 the stake
+\kicker{The stake}
+\begin{frame}{Barrier notes need a stable volatility}
+\begin{columns}[T]
+\column{0.46\textwidth}
+\small
+Banks sell \textbf{capital-protected notes} to savers (life insurance, private banking):
+a zero-coupon bond repays the 100, the rest buys options on an index.\par\vspace{6pt}
+\textbf{Barrier options} are cheaper, so the same budget buys more upside. But they only pay if the index
+\textbf{stays inside its corridor}, which works only when its volatility is \textbf{calm and known}.\par\vspace{8pt}
+\card[paper]{0.9\linewidth}{\small\textbf{Our client:} a bank structuring desk that needs a tech index
+with a \textbf{stable, known volatility} to price and hedge 2-year twin-win notes.}
+\column{0.5\textwidth}
+\centering
+\includegraphics[width=\linewidth]{12_twin_win_payoff_c.png}\par
+{\scriptsize\muted{Our note: 210\% of the move, up or down, while the index stays between $-$7\% and +20\%.}}
 \end{columns}
 \end{frame}
 
-% ------------------------------------------------------------------
-\begin{frame}{Client and mandate}
-\begin{columns}[T,onlytextwidth]
-\column{0.46\textwidth}
-\kicker{Who it is for}
-\begin{itemize}
-\item Private banks, family offices, multi-asset managers
-\item Long-term technology allocation, 5 years or more
-\item Unable to sit through a 35--40\% loss
-\end{itemize}
+% =================================================================== 4 the idea
+\kicker{The idea}
+\begin{frame}{One index, three moves, every Friday}
+\vspace{6pt}
+\begin{tikzpicture}[
+  box/.style={fill=paper,rounded corners=3pt,text width=2.8cm,minimum height=3.6cm,align=left,inner sep=8pt,anchor=north west},
+  num/.style={font=\heavy\fontsize{26}{26}\selectfont,text=accent,anchor=north west}]
+  \node[box] (a) at (0,0) {};
+  \node[box] (b) at (3.5,0) {};
+  \node[box] (c) at (7.0,0) {};
+  \begin{scope}
+    \clip[rounded corners=3pt] (10.5,0) rectangle ++(3.365,-3.6);
+    \node[inner sep=0,anchor=north west] at (9.15,0) {\includegraphics[height=3.6cm]{../assets/photos/lighthouse_storm.jpg}};
+    \fill[ink,opacity=0.45] (10.5,0) rectangle ++(3.365,-3.6);
+    \fill[ink,opacity=0.55,path fading=eqfadeup] (10.5,0) rectangle ++(3.365,-1.9);
+  \end{scope}
+  \node[num] at (0.15,-0.1) {1}; \node[num] at (3.65,-0.1) {2}; \node[num] at (7.15,-0.1) {3};
+  \node[anchor=north west,text width=2.75cm,font=\footnotesize] at (0.15,-1.1) {\textbf{Four sector indices}\\ \muted{Semiconductors, Software, Internet, Hardware \& IT services}};
+  \node[anchor=north west,text width=2.75cm,font=\footnotesize] at (3.65,-1.1) {\textbf{Equal risk}\\ \muted{weights set from each sector's volatility and the correlations, so each one brings 25\% of the risk}};
+  \node[anchor=north west,text width=2.75cm,font=\footnotesize] at (7.15,-1.1) {\textbf{5.5\% ceiling}\\ \muted{scale the mix so its expected volatility is 5.5\%; the rest earns T-bill interest}};
+  \node[anchor=north west,text width=2.75cm,font=\footnotesize,text=white] at (10.65,-0.25) {\textbf{Result}\\[4pt] When tech gets stormy, the index moves into cash \emph{automatically}.\\[4pt] When it is calm, it invests up to 100\%.};
+  \node[anchor=north west,font=\tiny,text=ink2] at (10.5,-3.65) {Like a lighthouse: the storm moves, the light stays.};
+  \foreach \x in {3.17,6.67,10.17} \draw[-{Stealth[length=6pt]},accent,line width=1.2pt] (\x,-1.65) -- ++(0.28,0);
+\end{tikzpicture}
 \vspace{10pt}
-\kicker{What we promise}
-A 15\% volatility budget. The mandate is about risk, not about beating the index each year.
-\column{0.48\textwidth}
-\small
-\begin{tabular}{@{}ll@{}}
+
+\centering\small\muted{Rules only, no forecasts, no discretion: a bank can calculate, publish and hedge it.}
+\end{frame}
+
+% =================================================================== 5 universe
+\kicker{Universe}
+\begin{frame}{20 US tech leaders, picked with 2015 information only}
+\vspace{-2pt}
+\sectorcard{wafer}{sky}{Semiconductors \muted{\footnotesize(7)}}{\clogo{NVDA}&\clogo{AVGO}\\\clogo{INTC}&\clogo{QCOM}\\\clogo{TXN}&\clogo{AMAT}\\\clogo{MU}&}\hfill
+\sectorcard{datacenter}{aqua}{Software \muted{\footnotesize(4)}}{\clogo{MSFT}&\clogo{ORCL}\\\clogo{ADBE}&\clogo{CRM}}\hfill
+\sectorcard{fiber}{sand}{Internet \muted{\footnotesize(5)}}{\clogo{GOOGL}&\clogo{AMZN}\\\clogo{META}&\clogo{NFLX}\\\clogo{PYPL}&}\hfill
+\sectorcard{circuit}{rose}{Hardware \& IT \muted{\footnotesize(4)}}{\clogo{AAPL}&\clogo{CSCO}\\\clogo{IBM}&\clogo{ACN}}
+\par\vspace{4pt}
+{\color{line}\rule{\linewidth}{0.5pt}}\par\vspace{1pt}
+\scriptsize
+\begin{minipage}[t]{0.32\textwidth}\textbf{No hindsight.} \muted{The 20 largest on 31 Dec 2015. Later laggards (Intel, IBM, Cisco) stay in; later winners small or unlisted then (AMD, Palantir) stay out.}\end{minipage}\hfill
+\begin{minipage}[t]{0.3\textwidth}\textbf{Liquid.} \muted{The least liquid stock (PayPal) trades \$820m a day. A \$500m product would use under 3\% of it.}\end{minipage}\hfill
+\begin{minipage}[t]{0.3\textwidth}\textbf{Simple.} \muted{Equal weight inside each sector, reset every quarter. Daily total-return prices and T-bill yields, Jan 2013 -- Nov 2026.}\end{minipage}
+\end{frame}
+
+% =================================================================== 6 equal risk
+\kicker{Step 2 \;·\; Equal risk contribution}
+\begin{frame}{No sector is allowed to dominate the risk}
+\begin{columns}[T]
+\column{0.47\textwidth}\small
+Every Friday we estimate the $4\times4$ covariance matrix $\Sigma$ of the sectors on the last 60 days.
+We then solve for weights $x$ such that
+\[
+x_i\,(\Sigma x)_i \;=\; \tfrac14\, x^{\top}\Sigma x \quad\text{for each sector } i .
+\]
+\muted{In words: each sector supplies one quarter of the risk.}\par\vspace{8pt}
+\begin{itemize}
+\item a sector that gets more volatile gets a smaller weight
+\item a sector that moves with the others is penalised more than one that diversifies
+\end{itemize}
+\vspace{4pt}
+{\footnotesize\color{accent}\textbf{Semiconductors are 35\% of the stocks but only 19\% of the mix:}} {\footnotesize the most volatile sector (32\%).}
+\column{0.51\textwidth}
+\vspace{6pt}\includegraphics[width=\linewidth]{09_relative_weights_c.png}
+\end{columns}
+\end{frame}
+
+% =================================================================== 7 ceiling
+\kicker{Step 3 \;·\; The 5.5\% ceiling}
+\begin{frame}{Exposure = 5.5\% divided by the expected volatility}
+\begin{columns}[T]
+\column{0.44\textwidth}\small
+\[
+\hat\sigma_t=\max\big(\sigma^{20d}_t,\ \sigma^{60d}_t\big)
+\]
+\[
+k_t=\min\!\Big(100\%,\ \frac{5.5\%}{\hat\sigma_t}\Big)
+\]
+\muted{Taking the larger of a fast and a slow estimate makes the index cut risk quickly and add it back slowly.}\par\vspace{8pt}
+\footnotesize
+\begin{tabular}{@{}L{2.9cm}R{1.1cm}R{1.0cm}@{}}
 \toprule
-Geography, sector & United States, technology \\
-Universe & 20 large-cap stocks \\
-Benchmark & Nasdaq-100 (QQQ) \\
-Period & Jan 2016 to Nov 2026 \\
-Style & Systematic, long-only \\
-Rebalancing & Weekly, Friday close \\
-Cash & 3-month US T-bills \\
+Friday & Exp.\ vol & Invested \\
+\midrule
+7 Apr 2017, calm & 7.4\% & \textbf{74\%} \\
+2 Aug 2024, carry unwind & 18.5\% & \textbf{30\%} \\
+17 Jun 2022, bear market & 36.1\% & \textbf{15\%} \\
+20 Mar 2020, COVID & 93.5\% & \textbf{6\%} \\
 \bottomrule
 \end{tabular}
+\column{0.53\textwidth}
+\vspace{-6pt}\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{06_exposure_vs_vol_c.png}
 \end{columns}
 \end{frame}
 
-% ------------------------------------------------------------------
-\begin{frame}{Universe: the 20 largest US tech stocks at the end of 2015}
-\begin{columns}[T,onlytextwidth]
-\column{0.54\textwidth}
-\small
-\begin{tabular}{@{}L{3.1cm}L{4.4cm}@{}}
+% =================================================================== 8 rules
+\kicker{Index rules}
+\begin{frame}{Built to be calculated, published and hedged}
+\vspace{2pt}
+\begin{columns}[T]
+\column{0.5\textwidth}\footnotesize
+\begin{tabular}{@{}L{2.0cm}L{4.6cm}@{}}
 \toprule
-Semiconductors & NVDA, AVGO, INTC, QCOM, TXN, AMAT, MU \\
-Software & MSFT, ORCL, ADBE, CRM \\
-Internet & GOOGL, AMZN, META, NFLX, PYPL \\
-Hardware, IT services & AAPL, CSCO, IBM, ACN \\
+Rebalancing & Weekly, Friday close \\
+Information & Data up to Friday's close only; returns from Monday \\
+Risk model & 60-day covariance; vol = max(20d, 60d) \\
+Leverage & None: equity weights sum to 100\% at most \\
+Cash & 3-month US T-bills \\
+Costs & 10 bp on every trade, deducted from the index \\
+Base & 100 on 31 December 2015 \\
+\bottomrule
+\end{tabular}
+\column{0.44\textwidth}\footnotesize
+\textbf{Constraints we checked}\par\vspace{4pt}
+\begin{tabular}{@{}L{3.0cm}R{1.0cm}R{1.0cm}@{}}
+\toprule
+& Limit & Index \\
+\midrule
+Vol, full period & 5.5\% & 5.6\% \\
+Max stock weight & 10\% & 5.6\% \\
+Share of daily volume, \$500m & 5\% & 2.6\% \\
+Turnover a year & 400\% & 132\% \\
+Cost drag a year & 0.5\% & 0.1\% \\
 \bottomrule
 \end{tabular}\par\vspace{6pt}
-{\footnotesize\color{muted}Equal weight, 5\% per stock when fully invested.}
-\column{0.4\textwidth}\small
-\kicker{Survivorship bias}
-The list only uses what was known in December 2015. It keeps stocks that later lagged
-(INTC, IBM, CSCO) and leaves out later winners that were small then (AMD, TSLA, PLTR).
-\vspace{10pt}
-
-\kicker{Comparison sector}
-14 US health care equipment stocks, benchmark IHI.
-\vspace{6pt}
-
-\kicker{Data}
-Yahoo Finance adjusted prices and T-bill yield, 2013--2015 as warm-up.
+\muted{\footnotesize Capacity before hitting 5\% of daily volume: about \$1bn.}
 \end{columns}
 \end{frame}
 
-% ------------------------------------------------------------------
-\begin{frame}{Method: exposure moves inversely with estimated volatility}
-\begin{columns}[T,onlytextwidth]
-\column{0.55\textwidth}
-\kicker{1. Estimate risk (20 trading days)}
-\[\hat\sigma_t=\sqrt{252}\;\mathrm{std}(r_{t-19},\dots,r_t)\]
-\kicker{2. Set the exposure each Friday}
-\[L_t=\min\!\left(1,\ \frac{\sigma_{\text{target}}}{\hat\sigma_t}\right)\]
-\kicker{3. Hold the remainder in T-bills}
-\[R_{p,t+1}=L_t\,R_{\text{tech},t+1}+(1-L_t)\,r_{f,t+1}-\text{costs}\]
-\column{0.38\textwidth}
-\small
-\begin{tabular}{@{}cc@{}}
-\toprule
-Estimated volatility & Exposure at 15\% \\
-\midrule
-10\% & 100\% (cap) \\
-15\% & 100\% \\
-20\% & 75\% \\
-30\% & 50\% \\
-60\% & 25\% \\
-\bottomrule
-\end{tabular}\par\vspace{12pt}
-{\footnotesize\color{muted}Moreira and Muir (2017): volatility is persistent and is not
-paid for by higher returns, so cutting exposure when it rises improves the return per
-unit of risk.}
-\end{columns}
-\end{frame}
-
-% ------------------------------------------------------------------
-\begin{frame}{Three strategies tested under the same rules}
-\begin{columns}[T,onlytextwidth]
-\column{0.5\textwidth}
-\kicker{Strategies}
-\begin{itemize}
-\item S1 Buy and hold (reference)
-\item S2 Vol target 15\%: our strategy
-\item S3 Conditional: fully invested unless volatility is above its 80th historical
-percentile
-\end{itemize}
-\vspace{6pt}
-{\footnotesize\color{muted}Also tested: the same rules on \textbf{health care equipment},
-and a \textbf{Top-5} momentum version of the tech basket.}
-\column{0.44\textwidth}
-\kicker{Backtest rules}
-\begin{itemize}
-\item Decision at Friday's close, returns earned from Monday: no look-ahead
-\item Weights drift between rebalancing dates
-\item 10 bp cost on every trade
-\item Dividend-adjusted prices
-\end{itemize}
-\end{columns}
-\end{frame}
-
-% ------------------------------------------------------------------
-\begin{frame}{Constraints}
-\small
-\begin{tabular}{@{}L{2.5cm}L{4.8cm}L{6.3cm}@{}}
-\toprule
-& Rule & Outcome for S2 \\
-\midrule
-Leverage & Long-only, exposure from 0 to 100\% & Average 75\%, low of 15\% in March 2020 \\
-Concentration & At most 5\% per stock & Met by construction \\
-Liquidity & Position below 5\% of daily traded value & Least liquid stock trades \$830m a day; a \$500m fund uses 3\% \\
-Turnover & Below 400\% a year, costs below 0.5\% & 343\% a year, 0.3\% in costs \\
-Tracking error & Reported, not capped & 11.5\% vs Nasdaq-100 \\
-\bottomrule
-\end{tabular}
-\end{frame}
-
-% ------------------------------------------------------------------
-\begin{frame}{Volatility-targeted portfolios grow more steadily}
-\centering
-\includegraphics[width=0.84\textwidth]{01_cumulative_performance.png}
-\src{Growth of \$100, log scale, net of 10 bp transaction costs.}
-\end{frame}
-
-% ------------------------------------------------------------------
-\begin{frame}{Realised volatility lands on target, drawdowns shrink}
-\centering\small
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}l r H r r@{}}
-\toprule
-& S1 Buy \& Hold & \textbf{S2 Vol Target 15\%} & S3 Conditional & Nasdaq-100 \\
-\midrule
-Annual return & 24.3\% & 17.4\% & 20.9\% & 18.4\% \\
-Realised volatility & 24.9\% & \textbf{15.7\%} & 20.5\% & 22.5\% \\
-Sharpe ratio & 0.91 & \textbf{0.96} & 0.92 & 0.76 \\
-Maximum drawdown & \loss{$-$40.9\%} & \textbf{$-$22.6\%} & $-$34.4\% & \loss{$-$35.1\%} \\
-Worst month & $-$15.5\% & $-$9.9\% & $-$12.1\% & $-$13.6\% \\
-Beta to Nasdaq-100 & 1.07 & 0.61 & 0.84 & 1.00 \\
-\bottomrule
-\end{tabular}
-\src{January 2016 to November 2026, net of costs. Sharpe ratios use returns in excess of T-bills.}
-\end{frame}
-
-% ------------------------------------------------------------------
-\begin{frame}{Exposure is cut in every stress episode}
-\centering
-\includegraphics[height=0.68\textheight]{02_exposure_through_time.png}
-\src{Shaded areas: COVID crash, 2022 sell-off, 2023--24 rally, August 2024, April 2025.}
-\end{frame}
-
-% ------------------------------------------------------------------
-\begin{frame}{Losses roughly halved in sell-offs, part of the rally given up}
-\centering\small
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}l r H r r@{}}
-\toprule
-Episode & Buy and hold & \textbf{S2 15\%} & S3 Cond. & Nasdaq-100 \\
-\midrule
-COVID crash, Feb--Mar 2020 & \loss{$-$27.3\%} & \textbf{$-$13.0\%} & $-$17.7\% & $-$27.2\% \\
-Tech sell-off, 2022 & \loss{$-$36.5\%} & \textbf{$-$20.1\%} & $-$30.7\% & $-$34.7\% \\
-Tariff shock, Feb--Apr 2025 & \loss{$-$25.5\%} & \textbf{$-$15.4\%} & $-$24.0\% & $-$22.7\% \\
-\midrule
-AI rally, 2023 to mid-2024 & +109.6\% & +76.0\% & +109.6\% & +90.7\% \\
-\bottomrule
-\end{tabular}\par\vspace{14pt}
-\begin{minipage}{0.86\textwidth}\raggedright
-Volatility stays high for a while after a crash, so S2 buys back gradually and misses
-part of the rebound. S3 keeps the full rally but protects less.
-\end{minipage}
-\end{frame}
-
-% ------------------------------------------------------------------
-\begin{frame}{Holding only the 5 best momentum stocks does not help}
-\centering
-\includegraphics[width=0.66\textwidth]{06_top5_vs_20_stocks.png}\par\vspace{0pt}
-\footnotesize
-\begin{tabular}{@{}l r r H r@{}}
-\toprule
-& S1, 20 stocks & S1, Top-5 & \textbf{S2, 20 stocks} & S2, Top-5 \\
-\midrule
-Annual return & 24.3\% & 35.2\% & 17.4\% & 17.2\% \\
-Sharpe ratio / max drawdown & 0.91 / $-$40.9\% & 0.99 / \loss{$-$48.4\%} & \textbf{0.96 / $-$22.6\%} & 0.91 / $-$26.9\% \\
-Turnover / costs per year & 135\% / 0.1\% & \loss{1{,}597\% / 1.6\%} & 343\% / 0.3\% & \loss{1{,}113\% / 1.1\%} \\
-\bottomrule
-\end{tabular}
-\src{Top-5: each Friday, the 5 best 6-month returns among the 20, weighted by momentum (cap 40\%). Once volatility-targeted: lower Sharpe, 3$\times$ the trading.}
-\end{frame}
-
-% ------------------------------------------------------------------
-\begin{frame}{Health care equipment: target met, Sharpe lower}
-\centering
-\includegraphics[width=0.62\textwidth]{07_tech_vs_health.png}\par\vspace{2pt}
-\footnotesize
-\begin{tabular}{@{}l r H r r H r@{}}
-\toprule
-& S1 tech & \textbf{S2 tech} & QQQ & S1 health & \textbf{S2 health} & IHI \\
-\midrule
-Return & 24.3\% & 17.4\% & 18.4\% & 12.9\% & 9.1\% & 10.4\% \\
-Volatility & 24.9\% & 15.7\% & 22.5\% & 20.7\% & 15.1\% & 20.0\% \\
-Sharpe & 0.91 & \textbf{0.96} & 0.76 & 0.58 & \loss{0.50} & 0.48 \\
-Max drawdown & $-$40.9\% & $-$22.6\% & $-$35.1\% & $-$35.1\% & $-$25.0\% & $-$33.2\% \\
-\bottomrule
-\end{tabular}
-\src{14 US health care equipment stocks, equal weight, same rules. Benchmark: IHI (iShares U.S. Medical Devices).}
-\end{frame}
-
-% ------------------------------------------------------------------
-\begin{frame}{Why: health care losses were too fast or too calm}
-\begin{columns}[T,onlytextwidth]
-\column{0.5\textwidth}
-\footnotesize
-\renewcommand{\arraystretch}{1.12}
-\begin{tabular}{@{}l r H r H@{}}
-\toprule
-& \multicolumn{2}{c}{Tech} & \multicolumn{2}{c}{Health} \\
-& S1 & S2 & S1 & S2 \\
-\midrule
-COVID crash & \loss{$-$27\%} & $-$13\% & \loss{$-$35\%} & $-$17\% \\
-Rebound, end 2020 & +83\% & +27\% & +78\% & \loss{+24\%} \\
-Sell-off 2022 & \loss{$-$37\%} & $-$20\% & $-$18\% & $-$13\% \\
-\bottomrule
-\end{tabular}\par\vspace{10pt}
-Fixed 72\% equity mix with the same volatility as S2 health: Sharpe
-\textbf{0.58} vs 0.50.
-\column{0.45\textwidth}\small
-\begin{itemize}
-\item \textbf{Tech 2022:} a long fall with high volatility, so S2 stayed underweight most
-of the way down
-\item \textbf{Health 2020:} a five-week crash and a fast rebound that S2 largely missed
-\item \textbf{Health 2021--26:} a slow decline with normal volatility, which the signal
-does not see
-\end{itemize}
-\vspace{4pt}
-{\small Volatility targeting helps where large losses come with high volatility.}
-\end{columns}
-\end{frame}
-
-% ------------------------------------------------------------------
-\begin{frame}{Robustness and limitations}
-\begin{columns}[T,onlytextwidth]
-\column{0.46\textwidth}
-\kicker{S2 under other settings}
-\small
-\begin{tabular}{@{}lcc@{}}
-\toprule
-Variant & Sharpe & Max DD \\
-\midrule
-20-day volatility, 10 bp & 0.96 & $-$22.6\% \\
-60-day volatility & 0.88 & $-$23.9\% \\
-EWMA, $\lambda=0.94$ & 0.94 & $-$22.9\% \\
-Costs at 25 bp & 0.92 & $-$22.9\% \\
-\bottomrule
-\end{tabular}
-\column{0.48\textwidth}
-\kicker{Limitations}
-\begin{itemize}
-\item Small Sharpe gain over buy and hold (0.96 vs 0.91); the gain is on drawdowns
-\item Fixed universe: NVDA and AVGO explain part of the lead over QQQ
-\item No leverage: the strategy can only reduce risk
-\item Health basket: 7 acquired names missing
-\end{itemize}
-\vspace{4pt}
-\kicker{Next steps}
-{\small Leverage up to 1.5$\times$, a trend filter for slow declines.}
-\end{columns}
-\end{frame}
-
-% ------------------------------------------------------------------
-\begin{frame}{Recommendation}
-\vspace{10pt}
-\centering
-\bigfig{15.7\%}{realised volatility\\for a 15\% target}\hfill
-\bigfig{0.96}{Sharpe ratio\\Nasdaq-100: 0.76}\hfill
-\bigfig{$-$23\%}{maximum drawdown\\Nasdaq-100: $-$35\%}\par\vspace{22pt}
-{\color{rule}\rule{0.9\textwidth}{0.4pt}}\par\vspace{12pt}
-\begin{minipage}{0.86\textwidth}\centering
-Technology returns close to the index with about two thirds of its risk.\\[4pt]
-{\color{muted}Main proposal: S2 at 15\% on the 20-stock tech basket. Not for health care
-equipment, where a
-fixed equity weight does better; the Top-5 version adds trading, not risk-adjusted
-return.}
-\end{minipage}
-\end{frame}
-
-% ------------------------------------------------------------------
+% =================================================================== 9 KPI
+\begin{darkframe}
+\photobg[0.70]{nyse_floor}
 \begin{frame}[plain]
-\vfill\centering
-{\Large\bfseries\color{navy}Questions}\par\vspace{6pt}
-{\color{accent}\rule{1.2cm}{2pt}}
-\vfill
+\vspace{0.6cm}
+{\footnotesize\bfseries\color{accent}RESULTS \;·\; JANUARY 2016 -- NOVEMBER 2026, NET OF COSTS}\par\vspace{6pt}
+{\demi\fontsize{24}{28}\selectfont\color{white}The ceiling held for eleven years}\par\vspace{22pt}
+\begin{columns}[T]
+\column{0.23\textwidth}
+{\heavy\fontsize{29}{32}\selectfont\color{accent}5.6\%}\par\vspace{4pt}
+{\small\bfseries realised volatility}\par{\footnotesize\color{white!60!ink}target 5.5\%; Nasdaq-100 22.5\%}
+\column{0.23\textwidth}
+{\heavy\fontsize{29}{32}\selectfont\color{white}7.5\%}\par\vspace{4pt}
+{\small\bfseries a year}\par{\footnotesize\color{white!60!ink}\$100 became \$220; T-bills 2.3\%}
+\column{0.23\textwidth}
+{\heavy\fontsize{29}{32}\selectfont\color{white}$-$8.5\%}\par\vspace{4pt}
+{\small\bfseries worst fall}\par{\footnotesize\color{white!60!ink}Nasdaq-100: $-$35\%}
+\column{0.23\textwidth}
+{\heavy\fontsize{29}{32}\selectfont\color{white}0.92}\par\vspace{4pt}
+{\small\bfseries Sharpe ratio}\par{\footnotesize\color{white!60!ink}Nasdaq-100: 0.76}
+\end{columns}
+\vspace{26pt}
+{\small\color{white!75!ink}Realised volatility stayed between 4.8\% and 6.4\% in every calendar year.}
+\end{frame}
+\end{darkframe}
+
+% =================================================================== 10 growth and vol
+\kicker{Performance}
+\begin{frame}{Steady growth, with the risk of a cautious fund}
+\centering\includegraphics[height=0.68\textheight]{01b_growth_index_vs_nasdaq_c.png}\par\vspace{4pt}
+\small The index earns a third of the Nasdaq-100's return per year with a quarter of its volatility: \$100 became \$220.
 \end{frame}
 
-% ------------------------------------------------------------------
+\kicker{Volatility control}
+\begin{frame}{Nasdaq-100 volatility swung from 7\% to 60\%. The index stayed near 5.5\%.}
+\centering\includegraphics[height=0.72\textheight]{03_vol_control_c.png}
+\end{frame}
+
+% =================================================================== 11 crises
+\kicker{Stress test}
+\begin{frame}{In every crisis, the index was already in cash}
+\begin{columns}[T]
+\column{0.57\textwidth}
+\includegraphics[width=\linewidth]{13_episodes_c.png}
+\column{0.39\textwidth}\small
+\textbf{COVID, Feb--Mar 2020.} Exposure fell from 32\% to 6\% in five weeks. Loss: $-$5\% against $-$27\%.\par\vspace{8pt}
+\textbf{2022 sell-off.} A slow, volatile fall: the index was mostly 12--20\% invested. Loss: $-$6\% against $-$35\%.\par\vspace{8pt}
+\textbf{The cost.} In the 2023--24 AI rally it made +27\% while the Nasdaq-100 made +91\%. The ceiling also limits the upside.
+\end{columns}
+\end{frame}
+
+% =================================================================== 12 allocation
+\kicker{Allocation}
+\begin{frame}{Most of the time, the index is mostly cash, by design}
+\centering\includegraphics[height=0.66\textheight]{02_allocation_c.png}\par\vspace{2pt}\raggedright
+\small Average: \textbf{29\% in tech}, 71\% in T-bills. Range: 6\% (March 2020) to 74\% (April 2017). \muted{Today (27 Nov 2026): 15\% in tech, as semiconductor volatility is near 60\%.}
+\end{frame}
+
+% =================================================================== 13 honest comparison
+\kicker{What the rules add}
+\begin{frame}{Same return as a fixed mix, but a risk you can promise}
+\begin{columns}[T]
+\column{0.54\textwidth}\footnotesize
+\begin{tabular}{@{}L{2.9cm}R{1.0cm}R{1.05cm}R{1.05cm}@{}}
+\toprule
+& \textbf{\color{accent}Index} & Single signal & Static mix \\
+\midrule
+Return a year & 7.5\% & 7.5\% & 7.5\% \\
+Volatility & 5.6\% & 5.5\% & 5.6\% \\
+Sharpe & 0.92 & 0.93 & 0.93 \\
+Worst fall & \textbf{$-$8.5\%} & $-$8.1\% & $-$9.7\% \\
+Quarters with vol 4.5--6.5\% & \textbf{67\%} & 65\% & 31\% \\
+Highest 3-month vol & \textbf{9.1\%} & 8.9\% & 14.9\% \\
+\bottomrule
+\end{tabular}\par\vspace{6pt}
+{\footnotesize\muted{Single signal: all 20 stocks in one basket, same 5.5\% rule. Static mix: 22\% tech, 78\% T-bills, chosen with hindsight to have the same volatility.}}
+\column{0.42\textwidth}\footnotesize
+\textbf{Honest reading.} Over 2016--2026 the rules did not raise the Sharpe ratio: a fixed mix did as well.\par\vspace{6pt}
+\textbf{What they do add:}
+\begin{itemize}
+\item volatility you can \textbf{promise in advance}: a fixed mix ran from 2.9\% to 8.6\% a year
+\item no hindsight needed to choose the mix
+\item equal risk spreads the bet: no single sector drives the result
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% =================================================================== 14 product
+\kicker{The product}
+\begin{frame}{A 2-year twin win: capital back, plus 2.1\texttimes{} the move}
+\begin{columns}[T]
+\column{0.44\textwidth}\footnotesize
+\begin{tabular}{@{}L{3.35cm}R{0.9cm}R{1.55cm}@{}}
+\toprule
+Per 100 invested & \textbf{\color{accent}Index} & Nasdaq-100 \\
+\midrule
+Zero-coupon bond (4.15\%) & 92.0 & 92.0 \\
+Fees, 1\% a year & 2.0 & 2.0 \\
+Option budget & 6.0 & 6.0 \\
+Call up-and-out (+20\%) & 2.57 & 0.41 \\
+Put down-and-out ($-$7\%) & 0.28 & 0.02 \\
+\midrule
+\textbf{Participation} & \textbf{210\%} & \textbf{1,399\%} \\
+Call barrier hit (priced) & 6\% & 49\% \\
+\bottomrule
+\end{tabular}\par\vspace{5pt}
+{\scriptsize\muted{Monte Carlo, 200,000 paths, daily barriers, excess-return index. Priced at 7\% vol (index) and 22\% (Nasdaq-100).}}
+\column{0.53\textwidth}
+\centering\includegraphics[width=\linewidth,height=0.56\textheight,keepaspectratio]{11_note_backtest_c.png}\par\raggedright
+{\footnotesize 107 notes, one issued every month 2016--2024. \textbf{Index: 85\% paid, 7.4\% a year on average.} Nasdaq-100: 5\% paid, 1.5\% a year. Its huge participation is almost never paid.}
+\end{columns}
+\end{frame}
+
+% =================================================================== 15 robustness and limits
+\kicker{Robustness and limits}
+\begin{frame}{The result does not hang on one parameter}
+\begin{columns}[T]
+\column{0.5\textwidth}\small
+\begin{tabular}{@{}L{3.6cm}R{0.9cm}R{0.9cm}R{1.0cm}@{}}
+\toprule
+Variant & Return & Vol & Sharpe \\
+\midrule
+\textbf{Base case} & \textbf{7.5\%} & \textbf{5.6\%} & \textbf{0.92} \\
+Covariance on 120 days & 7.3\% & 5.5\% & 0.90 \\
+Vol on 20 days only & 8.3\% & 6.3\% & 0.93 \\
+Daily rebalancing & 7.5\% & 5.5\% & 0.94 \\
+Monthly rebalancing & 7.8\% & 5.9\% & 0.92 \\
+Inverse-vol weights & 7.5\% & 5.5\% & 0.92 \\
+Costs of 25 bp & 7.3\% & 5.6\% & 0.88 \\
+\bottomrule
+\end{tabular}
+\column{0.44\textwidth}\small
+\textbf{Limits we disclose}
+\begin{itemize}
+\item One decade, a strong one for tech: the 0.92 Sharpe will not repeat by default
+\item Fixed 2015 list: a live index needs a yearly review
+\item Volatility can jump in a day (the ceiling was 9\% at worst over three months)
+\item No leverage: in calm years the index stays below 5.5\%
+\item Note priced by Monte Carlo without skew; at 2\% rates the participation falls to 65\%
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% =================================================================== 16 recommendation
+\begin{darkframe}
+\photobg[0.78]{manhattan_day}
+\begin{frame}[plain]
+\vspace{0.6cm}
+{\footnotesize\bfseries\color{accent}OUR RECOMMENDATION}\par\vspace{6pt}
+{\demi\fontsize{22}{28}\selectfont\color{white}Launch Equilibre Tech 5.5\\{\color{accent}inside a 2-year capital-protected twin win}}\par\vspace{20pt}
+\begin{columns}[T]
+\column{0.3\textwidth}
+{\heavy\Large\color{accent}1}\par{\small\bfseries\color{white}Publish the index}\par{\footnotesize\color{white!70!ink}daily level, weekly weights, open rulebook}
+\column{0.3\textwidth}
+{\heavy\Large\color{accent}2}\par{\small\bfseries\color{white}Add a yearly review}\par{\footnotesize\color{white!70!ink}the 20 largest US tech names each December}
+\column{0.3\textwidth}
+{\heavy\Large\color{accent}3}\par{\small\bfseries\color{white}Price with a dealer}\par{\footnotesize\color{white!70!ink}confirm the 7\% pricing vol and the 210\% participation}
+\end{columns}
+\vspace{24pt}
+{\small\color{white!75!ink}Full rules, data and every number: the Index Handbook (63 pages) and our Python code.}
+\end{frame}
+\end{darkframe}
+
+% =================================================================== 17 questions
+\begin{darkframe}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \node[inner sep=0,anchor=north east] at (current page.north east) {\eqphoto[0.6]{0.66\paperwidth}{\paperheight}{manhattan_dusk}};
+  \fill[ink,opacity=0.30] ([xshift=-0.66\paperwidth]current page.north east) rectangle (current page.south east);
+  \fill[ink,path fading=eqfaderight] ([xshift=-0.665\paperwidth]current page.north east) rectangle ([xshift=-0.22\paperwidth]current page.south east);
+  \fill[ink,path fading=eqfadeup] (current page.south west) rectangle ([yshift=3.2cm]current page.south east);
+  \node[anchor=south east,font=\heavy\fontsize{100}{100}\selectfont,text=white,opacity=0.22] at ([xshift=-0.5cm,yshift=0.2cm]current page.south east) {5.5\%};
+  \node[anchor=north west,inner sep=0] at ([xshift=0.9cm,yshift=-0.55cm]current page.north west) {\eqlogo[white]{0.55cm}};
+  \node[anchor=north west,text width=9cm,align=left] at ([xshift=0.9cm,yshift=-1.9cm]current page.north west)
+    {{\demi\fontsize{34}{38}\selectfont\color{white}Questions}\par\vspace{10pt}
+     {\color{white!70!ink}\small Fatima Ezzahra El Mouden \;·\; Fatima Zohra El Ayadi\\Reda Salhi \;·\; Aymane El Yousfi}};
+\end{tikzpicture}
+\end{frame}
+\end{darkframe}
+
+% =================================================================== appendix
 \appendix
-\begin{frame}{Appendix: realised volatility against the 15\% target}
-\centering\includegraphics[width=0.88\textwidth]{03_realised_vs_target_vol.png}
-\end{frame}
-
-\begin{frame}{Appendix: risk and return}
-\centering\includegraphics[height=0.78\textheight]{05_risk_return.png}
-\end{frame}
-
-\begin{frame}{Appendix: timing beats a fixed mix with the same volatility}
-\centering\small
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}l H r r r@{}}
+\kicker{Appendix}
+\begin{frame}{Full statistics, January 2016 -- November 2026}
+\footnotesize
+\begin{tabular}{@{}L{3.6cm}R{1.6cm}R{1.6cm}R{1.6cm}R{1.6cm}R{1.6cm}@{}}
 \toprule
-& \textbf{S2 15\%} & Fixed 62\% tech & Fixed 75\% tech & Nasdaq-100 \\
+& \textbf{\color{accent}Index} & Single signal & Static mix & US Tech 20 & Nasdaq-100 \\
 \midrule
-Annual return & 17.4\% & 16.2\% & 19.0\% & 18.4\% \\
-Realised volatility & 15.7\% & 15.4\% & 18.7\% & 22.5\% \\
-Sharpe ratio & \textbf{0.96} & 0.90 & 0.90 & 0.76 \\
-Maximum drawdown & \textbf{$-$22.6\%} & $-$26.9\% & $-$31.9\% & $-$35.1\% \\
-COVID crash & \textbf{$-$13.0\%} & $-$17.6\% & $-$21.0\% & $-$27.2\% \\
-2022 sell-off & \textbf{$-$20.1\%} & $-$23.0\% & $-$27.8\% & $-$34.7\% \\
-\bottomrule
-\end{tabular}
-\src{Fixed mixes hold a constant share of the tech basket and the rest in T-bills, rebalanced weekly. 62\% gives the same volatility as S2; 75\% is S2's average exposure.}
-\end{frame}
-
-\begin{frame}{Appendix: full statistics}
-\centering\footnotesize
-\begin{tabular}{@{}l r H r r@{}}
-\toprule
-& S1 Buy \& Hold & \textbf{S2 Vol Target 15\%} & S3 Conditional & Nasdaq-100 \\
-\midrule
-Sortino ratio & 1.19 & 1.27 & 1.23 & 0.98 \\
-Calmar ratio & 0.59 & 0.77 & 0.61 & 0.52 \\
-Tracking error & 6.7\% & 11.5\% & 8.9\% & -- \\
-Information ratio & 0.82 & $-$0.18 & 0.18 & -- \\
-Average exposure & 100\% & 75\% & 92\% & 100\% \\
-Turnover per year & 135\% & 343\% & 238\% & 0\% \\
-Cost drag per year & 0.1\% & 0.3\% & 0.2\% & 0.0\% \\
-\$100 becomes & \$1{,}065 & \$575 & \$785 & \$628 \\
+Return a year (CAGR) & 7.5\% & 7.5\% & 7.5\% & 25.5\% & 18.4\% \\
+Volatility & 5.6\% & 5.5\% & 5.6\% & 25.0\% & 22.5\% \\
+Sharpe & 0.92 & 0.93 & 0.93 & 0.94 & 0.76 \\
+Sortino & 1.18 & 1.20 & 1.21 & 1.24 & 0.98 \\
+Max drawdown & $-$8.5\% & $-$8.1\% & $-$9.7\% & $-$40.7\% & $-$35.1\% \\
+Calmar & 0.89 & 0.93 & 0.78 & 0.62 & 0.52 \\
+Worst month & $-$4.0\% & $-$4.0\% & $-$3.5\% & $-$15.3\% & $-$13.6\% \\
+Positive months & 69\% & 68\% & 73\% & 66\% & 64\% \\
+Beta vs Nasdaq-100 & 0.21 & 0.21 & 0.24 & 1.07 & 1.00 \\
+Average equity exposure & 29\% & 26\% & 22\% & 100\% & 100\% \\
+Turnover a year & 132\% & 107\% & 32\% & 42\% & 0\% \\
+Cost drag a year & 0.13\% & 0.11\% & 0.03\% & 0.04\% & 0\% \\
+\$100 became & \$220 & \$220 & \$221 & \$1,179 & \$628 \\
 \bottomrule
 \end{tabular}
 \end{frame}
 
-\begin{frame}{Appendix: health care equipment, full statistics}
-\centering\footnotesize
-\begin{tabular}{@{}l r H r r@{}}
+\begin{frame}{Calendar years: one losing year}
+\centering\includegraphics[height=0.68\textheight]{08_calendar_years_c.png}\par\vspace{4pt}
+\small 2022: $-$6.0\% against $-$32.6\% for the Nasdaq-100.
+\end{frame}
+
+\begin{frame}{Drawdowns: a quarter of the Nasdaq-100's}
+\centering\includegraphics[height=0.68\textheight]{04_drawdowns_c.png}\par\vspace{4pt}
+\small The deepest fall ($-$8.5\%) took 288 days and was recovered in May 2023.
+\end{frame}
+
+\begin{frame}{Where the return came from}
+\centering\includegraphics[height=0.7\textheight]{15_contribution_c.png}\par\raggedright
+\small Each sector added 1.2--1.8\% a year; T-bills added 1.6\%. Costs took 0.13\%.
+\end{frame}
+
+\begin{frame}{Return and risk of every building block}
+\begin{columns}[T]
+\column{0.62\textwidth}
+\includegraphics[width=\linewidth]{05_risk_return_c.png}
+\column{0.35\textwidth}\small
+The four sectors have volatilities of 21--35\% and pairwise correlations of 0.60--0.73.\par\vspace{6pt}
+Equal risk does not pick winners: it gave Semiconductors, the best sector (+36\% a year), the smallest weight.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Volatility and correlation of the sectors}
+\centering\includegraphics[height=0.66\textheight]{07_vol_and_correlation_c.png}\par\raggedright
+\small In March 2020 the average correlation reached 0.94: diversification disappears in a crash, so only cash protects.
+\end{frame}
+
+\begin{frame}{Liquidity: the five least liquid stocks}
+\small
+\begin{tabular}{@{}lL{3.2cm}R{2.0cm}R{1.8cm}R{2.2cm}R{2.0cm}@{}}
 \toprule
-& S1 Buy \& Hold & \textbf{S2 Vol Target 15\%} & S3 Conditional & IHI \\
+& Sector & Daily value traded & Max weight & Share of volume, \$500m & Capacity \\
 \midrule
-Annual return & 12.9\% & 9.1\% & 10.5\% & 10.4\% \\
-Realised volatility & 20.7\% & 15.1\% & 17.4\% & 20.0\% \\
-Sharpe ratio & 0.58 & 0.50 & 0.53 & 0.48 \\
-Maximum drawdown & $-$35.1\% & $-$25.0\% & $-$27.1\% & $-$33.2\% \\
-Tracking error vs IHI & 5.3\% & 9.3\% & 7.9\% & -- \\
-Average exposure & 100\% & 83\% & 93\% & 100\% \\
-Turnover per year & 108\% & 298\% & 215\% & 0\% \\
-\$100 becomes & \$373 & \$258 & \$297 & \$292 \\
+PayPal & Internet & \$819m & 4.3\% & 2.6\% & \$0.95bn \\
+Accenture & Hardware \& IT services & \$1,273m & 5.4\% & 2.1\% & \$1.18bn \\
+Adobe & Software & \$1,374m & 5.6\% & 2.0\% & \$1.22bn \\
+IBM & Hardware \& IT services & \$1,741m & 5.4\% & 1.5\% & \$1.62bn \\
+Cisco & Hardware \& IT services & \$2,169m & 5.4\% & 1.2\% & \$2.01bn \\
+\bottomrule
+\end{tabular}\par\vspace{6pt}
+\muted{Max weight: the highest weight the stock ever had in the index (April 2017). Capacity: fund size at which that weight equals 5\% of a day's trading.}
+\end{frame}
+
+\begin{frame}{Twin win: Monte Carlo pricing and choice of barriers}
+\begin{columns}[T]
+\column{0.47\textwidth}\footnotesize
+\textbf{Monte Carlo check}\par\vspace{3pt}
+\begin{tabular}{@{}L{3.4cm}R{1.1cm}R{1.3cm}@{}}
+\toprule
+& Index & Nasdaq-100 \\
+\midrule
+Vanilla call, Monte Carlo & 3.63 & 11.36 \\
+Vanilla call, Black--Scholes & 3.63 & 11.38 \\
+Call barrier hit, priced & 6\% & 49\% \\
+Call barrier hit, realised & 15\% & 92\% \\
+Put barrier hit, priced & 47\% & 83\% \\
+Put barrier hit, realised & 5\% & 59\% \\
+\bottomrule
+\end{tabular}\par\vspace{6pt}
+\textbf{Participation and rates} (index, 7\% vol)\par\vspace{3pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Rate & 2\% & 3\% & 4\% & 5\% \\
+\midrule
+Participation & 65\% & 131\% & 199\% & 269\% \\
 \bottomrule
 \end{tabular}
-\src{S2 health Sharpe under other settings: 60-day volatility 0.46, EWMA 0.48, costs at 25 bp 0.47. Always below buy and hold (0.58). Missing (acquired or delisted): STJ, BCR, VAR, HRC, ABMD, HOLX, MASI.}
-\end{frame}
-
-\begin{frame}{Appendix: exposure of the 15\% strategy in each sector}
-\centering\includegraphics[width=0.92\textwidth]{08_exposure_tech_vs_health.png}
-\end{frame}
-
-\begin{frame}{Appendix: Top-5 momentum variant}
-\centering\footnotesize
-\begin{tabular}{@{}l r H r@{}}
+\column{0.49\textwidth}\footnotesize
+\textbf{Barrier choice, 2-year notes on the index}\par\vspace{3pt}
+\begin{tabular}{@{}lrrr@{}}
 \toprule
-Top-5, momentum-weighted & S1 Buy \& Hold & \textbf{S2 Vol Target 15\%} & S3 Conditional \\
+Barriers & Particip. & Notes paid & A year \\
 \midrule
-Annual return & 35.2\% & 17.2\% & 29.6\% \\
-Realised volatility & 34.0\% & 16.4\% & 28.8\% \\
-Sharpe ratio & 0.99 & 0.91 & 0.97 \\
-Maximum drawdown & $-$48.4\% & $-$26.9\% & $-$47.6\% \\
-Average exposure & 100\% & 56\% & 92\% \\
-Turnover per year & 1{,}597\% & 1{,}113\% & 1{,}581\% \\
-Cost drag per year & 1.6\% & 1.1\% & 1.6\% \\
-\$100 becomes & \$2{,}660 & \$563 & \$1{,}683 \\
++7\% / $-$7\% & 1,199\% & 15\% & 2.5\% \\
++10\% / $-$7\% & 651\% & 33\% & 4.3\% \\
++15\% / $-$7\% & 309\% & 64\% & 6.2\% \\
+\textbf{+20\% / $-$7\%} & \textbf{210\%} & \textbf{85\%} & \textbf{7.4\%} \\
++25\% / $-$7\% & 174\% & 88\% & 6.6\% \\
 \bottomrule
-\end{tabular}\par\vspace{4pt}
-\begin{minipage}{0.92\textwidth}\raggedright\scriptsize
-\textbf{Weights:} $w_i=m_i/\sum m_j$, cap 40\% (excess redistributed pro rata), equal
-weights if a momentum is $\le 0$ (6.7\% of weeks).\par\vspace{2pt}
-\textbf{S2 Top-5 Sharpe under other settings:} equal weights 0.91 \textperiodcentered{} no cap
-0.91 \textperiodcentered{} 3-month momentum 0.97 \textperiodcentered{} 12-1 month 1.00
-\textperiodcentered{} Top-3 0.80 \textperiodcentered{} Top-10 0.99 \textperiodcentered{}
-25 bp costs 0.81 (base 0.91).\par\vspace{3pt}
-{\color{muted}Breaks three constraints: up to 40\% per stock (limit 5\%), turnover above
-400\%, liquidity (24\% of PYPL's daily value for a \$500m fund at the cap).}
-\end{minipage}
+\end{tabular}\par\vspace{6pt}
+\muted{The index drifts up (about 5\% a year above T-bills), so a tight upper barrier is hit far more often than the driftless model prices. +20\% keeps 85\% of notes alive. On the Nasdaq-100 no barrier pair in the grid paid more than 9\% of the notes.}
+\end{columns}
 \end{frame}
+
+\begin{frame}{Image credits}
+\vspace{4pt}
+\begin{columns}[T]
+\column{0.62\textwidth}\scriptsize\muted{\eqcredits}
+\column{0.32\textwidth}\centering\vspace{10pt}\eqlogo{0.7cm}\par\vspace{8pt}{\tiny\muted{Equilibre is the project's index brand.\\Academic project, not a real index provider.}}
+\end{columns}
+\end{frame}
+
 \end{document}

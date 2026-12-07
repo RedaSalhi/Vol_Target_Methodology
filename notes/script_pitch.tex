@@ -1,0 +1,170 @@
+\documentclass[11pt,a4paper]{article}
+% Compile with XeLaTeX (latexmkrc in this folder)
+\usepackage[a4paper,top=2.2cm,bottom=2cm,left=2.1cm,right=2.1cm,headheight=14pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{Avenir Next}[BoldFont={Avenir Next Demi Bold}, ItalicFont={Avenir Next Italic}, BoldItalicFont={Avenir Next Demi Bold Italic}]
+\newfontfamily\heavy{Avenir Next Heavy}
+\newfontfamily\demi{Avenir Next Demi Bold}
+\usepackage{xcolor,graphicx,booktabs,array,tikz,enumitem,needspace,microtype,fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ink}{HTML}{0B1E3F}
+\definecolor{ink2}{HTML}{5B6678}
+\definecolor{accent}{HTML}{F47230}
+\definecolor{paper}{HTML}{F4F6FA}
+\definecolor{inksoft}{HTML}{1C3260}
+\definecolor{sky}{HTML}{257DE0}
+\definecolor{aqua}{HTML}{00B894}
+\definecolor{sand}{HTML}{F2A600}
+\definecolor{rose}{HTML}{EE7FAC}
+\input{../assets/equilibre_brand.tex}
+\color{ink}
+\linespread{1.18}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\footnotesize\color{ink2}\demi Equilibre Tech 5.5 \;·\;\normalfont script du pitch (10 minutes)}
+\fancyhead[R]{\footnotesize\color{ink2}Pitch du 9 janvier 2027}
+\fancyfoot[R]{\footnotesize\color{ink2}\thepage}
+
+% speaker section: name, colour, slides, clock
+\newcommand{\speaker}[4]{\needspace{8\baselineskip}\vspace{10pt}
+  \begin{tcolorbox}[enhanced,colback=#2,colframe=#2,arc=2pt,boxrule=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt]
+  {\color{white}\heavy\Large #1}\hfill{\color{white}\demi slides #3 \;·\; #4}
+  \end{tcolorbox}\vspace{2pt}}
+% one slide: number, title, clock, cue (fr), spoken text (en)
+\newcommand{\slide}[5]{\needspace{6\baselineskip}\vspace{6pt}
+  {\color{accent}\heavy\large #1}\enspace{\demi #2}\hfill{\small\demi\color{ink2}#3}\par\vspace{-2pt}
+  {\color{ink2!40}\rule{\linewidth}{0.4pt}}\par
+  {\small\color{ink2}\itshape #4}\par\vspace{2pt}
+  {\leftskip=0.8em #5\par}}
+\newcommand{\cut}[1]{{\color{ink2}[#1]}}    % optional sentence
+\newcommand{\brk}{{\color{accent}\,/\,}}   % short breath
+
+\begin{document}
+
+% ------------------------------------------------------------------ banner
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[ink] (current page.north west) rectangle ([yshift=-4.2cm]current page.north east);
+  \node[inner sep=0,anchor=north east] at (current page.north east) {\eqphoto[-0.2]{0.5\paperwidth}{4.2cm}{lighthouse_storm}};
+  \fill[ink,opacity=0.35] ([xshift=-0.5\paperwidth]current page.north east) rectangle ([yshift=-4.2cm]current page.north east);
+  \fill[ink,path fading=eqfaderight] ([xshift=-0.505\paperwidth]current page.north east) rectangle ([xshift=-0.2\paperwidth,yshift=-4.2cm]current page.north east);
+  \fill[accent] ([yshift=-4.2cm]current page.north west) rectangle ([yshift=-4.3cm]current page.north east);
+  \node[anchor=north east,inner sep=0] at ([xshift=-1.2cm,yshift=-0.6cm]current page.north east) {\eqlogo[white]{0.5cm}};
+  \fill[accent] ([xshift=2.1cm,yshift=-1.0cm]current page.north west) rectangle ++(1.2cm,0.1cm);
+  \node[anchor=north west,text=white,font=\scriptsize\demi] at ([xshift=2.1cm,yshift=-1.25cm]current page.north west) {SCRIPT DU PITCH \;·\; 10 MINUTES \;·\; 4 ORATEURS};
+  \node[anchor=north west,text=white,align=left] at ([xshift=2.1cm,yshift=-1.75cm]current page.north west)
+    {{\demi\fontsize{20}{24}\selectfont Equilibre Tech 5.5 : le script}\\[4pt]{\small\color{white!75!ink}Le texte à dire, slide par slide, avec le chrono.}\\{\small\color{white!75!ink}Fatima Ezzahra, Fatima Zohra, Reda, Aymane.}};
+\end{tikzpicture}
+\vspace*{2.3cm}
+
+% ------------------------------------------------------------------ how to use
+{\demi\Large Mode d'emploi}\par\vspace{2pt}
+\begin{itemize}[leftmargin=1.3em,itemsep=1pt,label={\color{accent}\rule[0.25ex]{0.7ex}{0.7ex}}]
+\item \textbf{Le texte en noir se dit tel quel} (en anglais, comme les slides). Environ 1\,250 mots, soit 125 mots/minute : un rythme posé, qui laisse le temps aux pauses et aux transitions. On ne rajoute rien en live.
+\item \textbf{En gris italique} : ce qu'il faut montrer ou faire sur la slide. \textbf{Entre crochets gris} \cut{comme ceci} : phrases à couper si on est en retard au chrono.
+\item Le \textbf{chrono} à droite de chaque slide est l'heure à laquelle on doit \emph{finir} la slide. Si on a plus de 15 secondes de retard, on coupe les crochets.
+\item Le signe {\color{accent}/} marque une courte pause : on laisse le chiffre arriver.
+\item La transition vers l'orateur suivant est \textbf{la dernière phrase} de chaque partie : on la dit en regardant la personne.
+\item Les annexes (slides 19 à 27) ne se présentent pas : elles servent aux questions (voir les notes de l'équipe, section 6).
+\end{itemize}
+
+\vspace{4pt}
+\begin{center}\small
+\begin{tabular}{@{}L{3.6cm}L{1.8cm}L{2.4cm}L{6.6cm}@{}}
+\toprule
+\textbf{Orateur} & \textbf{Slides} & \textbf{Chrono} & \textbf{Message} \\
+\midrule
+\textcolor{sky}{\demi Fatima Ezzahra} & 1 -- 4 & 0:00 -- 2:30 & Le problème, l'enjeu, l'idée \\
+\textcolor{aqua}{\demi Fatima Zohra} & 5 -- 8 & 2:30 -- 5:00 & Les règles de l'indice \\
+\textcolor{sand}{\demi Reda} & 9 -- 14 & 5:00 -- 7:30 & Les résultats, sans les embellir \\
+\textcolor{rose}{\demi Aymane} & 15 -- 18 & 7:30 -- 10:00 & Le produit, les limites, la recommandation \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{tcolorbox}[enhanced,colback=paper,colframe=paper,boxrule=0pt,arc=2pt,borderline west={3pt}{0pt}{accent},left=10pt]
+\demi Le fil rouge, à garder en tête du début à la fin :\par\normalfont
+\emph{We don't sell an index that beats the Nasdaq. We sell an index whose volatility we can promise, and that promise is what makes a protected barrier note work.}
+\end{tcolorbox}
+
+% =================================================================== FATIMA EZZAHRA
+\newpage
+\speaker{Fatima Ezzahra}{sky}{1 -- 4}{0:00 -- 2:30}
+
+\slide{1}{Cover}{0:15}{Debout, face au jury. Attendre le silence avant de parler.}
+{Good morning. We are Fatima Ezzahra, Fatima Zohra, Reda and Aymane. In the next ten minutes, we will show you an index that gives you \textbf{US tech growth with the risk of a cautious balanced fund}: the Equilibre US Tech Risk Control 5.5\% Index.}
+
+\slide{2}{The problem}{0:55}{Montrer les trois chiffres de gauche à droite, un par un.}
+{Let's start with the problem. Since 2016, the Nasdaq-100 has returned \textbf{18\% a year}: 100 dollars became 628. Everyone wants that. \brk But look at the other two numbers. In 2022, it fell \textbf{35\%}, and it took two years to get back. In March 2020, its volatility hit \textbf{60\%}, when normal is 15 to 20. \brk A cautious saver cannot hold that. They buy a protected product, or a balanced fund, with a volatility around 5\%. So our question is simple: \textbf{can we fit US tech inside that 5\% box?}}
+
+\slide{3}{The stake}{1:45}{Montrer la courbe orange, puis les deux barrières en pointillé.}
+{Why does it matter? Banks sell \textbf{capital-protected notes} to savers, through life insurance and private banking. The recipe: a zero-coupon bond repays the 100, and what is left buys options on an index. \brk \textbf{Barrier options} are cheaper, so the same budget buys more upside. But a barrier option only pays if the index \textbf{stays inside its corridor}, and that only works when the index is \textbf{calm and predictable}. \brk \cut{The chart on the right is our note: 210\% of the move, up or down, as long as the index stays between minus 7 and plus 20\%.} So our client is a \textbf{bank structuring desk} that needs a tech index with a stable, known volatility.}
+
+\slide{4}{The idea}{2:30}{Suivre les cases 1, 2, 3 de la main, puis la case photo « Result ».}
+{Our answer is one index, with \textbf{three moves, every Friday}. One: we split 20 tech stocks into four sector indices. Two: we weight the sectors so that each one brings exactly \textbf{a quarter of the risk}. Three: we scale the whole mix so its expected volatility is \textbf{5.5\%}; the rest earns T-bill interest. \brk The result: when tech gets stormy, the index moves into cash automatically. When it is calm, it invests up to 100\%. No forecasts, no discretion: only rules. \brk \textbf{Fatima Zohra will walk you through them.}}
+
+% =================================================================== FATIMA ZOHRA
+\speaker{Fatima Zohra}{aqua}{5 -- 8}{2:30 -- 5:00}
+
+\slide{5}{Universe}{3:10}{Montrer les quatre cartes secteur, puis la ligne du bas.}
+{Our universe: the \textbf{20 largest US tech companies on 31 December 2015}, the day before our test starts. Seven in semiconductors, four in software, five in internet, four in hardware and IT services. \brk We fixed the list with 2015 information only. So Intel, IBM and Cisco, which later lagged, stay in. AMD and Palantir, which were small or not listed then, stay out. That limits \textbf{survivorship bias}. \cut{And it is liquid: the least liquid stock, PayPal, trades 820 million dollars a day.}}
+
+\slide{6}{Equal risk contribution}{3:55}{Pointer la formule, puis la phrase orange en bas.}
+{Step two: \textbf{equal risk contribution}. Every Friday, we estimate the covariance matrix of the four sectors over the last 60 days, and we solve for the weights so that \textbf{each sector supplies one quarter of the total risk}. In practice, a sector that becomes more volatile gets a smaller weight, and a sector that moves with the others is penalised more than one that diversifies. \brk Example: semiconductors are 35\% of the stocks, but only \textbf{19\% of the mix}, because they are the most volatile sector.}
+
+\slide{7}{The 5.5\% ceiling}{4:35}{Pointer la formule de $k$, puis lire le tableau de haut en bas.}
+{Step three: \textbf{the ceiling}. Exposure equals 5.5\% divided by the expected volatility. For the expected volatility, we take the \textbf{larger of the 20-day and the 60-day estimate}: the index cuts risk fast, and adds it back slowly. \brk The table shows four real Fridays. In calm April 2017, expected volatility was 7.4\%: \textbf{74\% invested}. In the bear market of June 2022: 15\%. And on 20 March 2020, at the height of COVID, expected volatility was 93\%: \textbf{only 6\% invested}.}
+
+\slide{8}{Index rules}{5:00}{Slide rapide : ne pas lire les tableaux, donner trois chiffres.}
+{Finally, it is built to be used by a bank. Weekly rebalancing at Friday's close, no leverage, and \textbf{10 basis points of cost on every trade}, already deducted. We checked every constraint: turnover of 132\% a year, a cost drag of a tenth of a percent, and a capacity of about \textbf{one billion dollars}. \brk \textbf{Reda will now show you what these rules delivered.}}
+
+% =================================================================== REDA
+\speaker{Reda}{sand}{9 -- 14}{5:00 -- 7:30}
+
+\slide{9}{Results in four numbers}{5:30}{Un chiffre à la fois, de gauche à droite. Laisser respirer.}
+{Eleven years of backtest, January 2016 to November 2026, net of costs. Four numbers. \brk Realised volatility: \textbf{5.6\%}, for a 5.5\% target. The Nasdaq-100 was at 22.5. \brk Return: \textbf{7.5\% a year}; 100 dollars became 220. \brk Worst fall: \textbf{minus 8.5\%}, against minus 35. \brk Sharpe ratio: \textbf{0.92}, against 0.76. \cut{And volatility stayed between 4.8 and 6.4\% in every single calendar year.}}
+
+\slide{10}{Performance}{5:50}{Montrer les deux courbes.}
+{Here is the growth. The index earns about \textbf{a third of the Nasdaq's return, with a quarter of its volatility}. Not a rocket: a steady line, which is exactly what a protected note needs.}
+
+\slide{11}{Volatility control}{6:15}{Le graphique clé : haut, puis bas, puis la ligne pointillée à 5,5\%.}
+{And this is the key chart. At the top, the Nasdaq-100's volatility swung \textbf{from 7\% to 60\%}. At the bottom, the index stayed \textbf{near the 5.5\% line} the whole time. \brk That stability \emph{is} the product.}
+
+\slide{12}{Stress test}{6:45}{Montrer COVID puis 2022 sur le graphique, puis le paragraphe « The cost ».}
+{In every crisis, the index was \textbf{already in cash}. During COVID, exposure fell from 32\% to 6\% in five weeks: minus 5\%, against minus 27. In 2022: minus 6\%, against minus 35. \brk But we are honest about the cost. In the 2023--24 AI rally, the index made 27\% while the Nasdaq made 91. \textbf{The ceiling limits the upside too.}}
+
+\slide{13}{Allocation}{7:05}{Montrer la zone grise (T-bills) qui domine le graphique.}
+{That is because, most of the time, the index is \textbf{mostly cash, by design}: 29\% in tech on average. \cut{Today it is only 15\%, because semiconductor volatility is near 60\%.}}
+
+\slide{14}{What the rules add}{7:30}{Pointer la ligne « Quarters with vol 4.5--6.5\% » : 67\% contre 31\%.}
+{Last, an honest comparison. A fixed mix of 22\% tech and 78\% T-bills had \textbf{the same return and the same Sharpe}. So what do the rules add? First, that mix could only be chosen with hindsight. Second, its volatility ran from 2.9 to 8.6\% depending on the year. Ours is a \textbf{volatility you can promise in advance}, and that is what a bank pays for. \brk \textbf{Aymane will show you how.}}
+
+% =================================================================== AYMANE
+\speaker{Aymane}{rose}{15 -- 18}{7:30 -- 10:00}
+
+\slide{15}{The product}{8:30}{Gauche : descendre le tableau jusqu'à 210\%. Droite : comparer les barres orange et les barres grises.}
+{The product: a \textbf{2-year twin win, 100\% capital protected}. Per 100 dollars: 92 buys a zero-coupon bond that repays the capital. 2 go to fees. That leaves \textbf{6 to buy two barrier options}: a call that dies at plus 20\%, and a put that dies at minus 7\%. \brk On our index, priced at 7\% volatility, they cost 2.85: participation \textbf{210\%, up or down}. \brk On the Nasdaq-100, the same options look almost free, so the participation is 1,400\%. But look on the right: we issued one note every month since 2016. On our index, \textbf{85\% of the notes paid}, 7.4\% a year on average. On the Nasdaq-100, \textbf{5\%} paid. \cut{A barrier note needs a stable volatility.}}
+
+\slide{16}{Robustness and limits}{9:10}{Gauche : ne pas lire les lignes, donner la fourchette. Droite : dire les limites nous-mêmes.}
+{Is the result fragile? No. Change the windows, rebalance daily or monthly, use simpler weights, or raise costs to 25 basis points: \textbf{the Sharpe stays between 0.88 and 0.94}. \brk But we disclose our limits. It is one strong decade for tech; the Sharpe will not repeat by default. The 2015 list is fixed, so a live index needs a yearly review. Volatility can jump in a day: the worst three months reached 9\%. \cut{And our pricing is a Monte Carlo without skew: with 2\% rates, the participation would fall to 65\%.}}
+
+\slide{17}{Recommendation}{9:45}{Lire le titre, puis les trois étapes en comptant sur les doigts.}
+{Our recommendation: \textbf{launch Equilibre Tech 5.5 inside a 2-year capital-protected twin win}. Three next steps. One: publish the index, with a daily level, weekly weights and an open rulebook. Two: add a yearly review of the 20 largest US tech names. Three: ask two dealers to confirm the 7\% pricing volatility and the 210\% participation. \cut{Every rule and every number is in our 63-page handbook and our Python code.}}
+
+\slide{18}{Questions}{10:00}{Les quatre orateurs côte à côte. Dire la conclusion lentement.}
+{To sum up: \brk we don't sell an index that beats the Nasdaq. We sell an index \textbf{whose volatility we can promise}, \brk and that promise is what makes a protected barrier note work. \brk Thank you. We are happy to take your questions.}
+
+% =================================================================== handover
+\vspace{14pt}
+\begin{tcolorbox}[enhanced,colback=paper,colframe=paper,boxrule=0pt,arc=2pt,borderline west={3pt}{0pt}{accent},left=10pt]
+\demi Pendant les questions\par\normalfont\small
+Celui qui connaît le mieux le sujet répond, en 30 secondes maximum, puis montre l'annexe si besoin : statistiques complètes (19), années civiles (20), drawdowns (21), attribution (22), risque/rendement (23), corrélations (24), liquidité (25), pricing Monte Carlo et choix des barrières (26). Les réponses préparées sont dans les notes de l'équipe, section 6. Règle d'or : si on ne sait pas, on le dit, et on dit comment on le vérifierait.
+\end{tcolorbox}
+
+\end{document}

@@ -1,0 +1,70 @@
+% ---------------------------------------------------------------------------
+% Equilibre shared brand kit: logo, photos, constituent logos, image credits.
+% \input{../assets/equilibre_brand.tex} after loading tikz, graphicx, xcolor, fontspec.
+% Photos: Wikimedia Commons (see assets/CREDITS.md for authors and licences).
+% ---------------------------------------------------------------------------
+\usetikzlibrary{fadings,calc}
+\def\eqassets{../assets/}
+\definecolor{eqink}{HTML}{0B1E3F}
+\definecolor{eqaccent}{HTML}{F47230}
+\definecolor{eqsky}{HTML}{257DE0}
+\definecolor{eqaqua}{HTML}{00B894}
+\definecolor{eqsand}{HTML}{F2A600}
+\definecolor{eqrose}{HTML}{EE7FAC}
+\newfontfamily\eqbrandfont{Avenir Next Demi Bold}
+\newfontfamily\eqbrandlight{Avenir Next Medium}
+% opaque on the left, transparent on the right / opaque at the bottom, transparent at the top
+\tikzfading[name=eqfaderight, left color=transparent!0, right color=transparent!100]
+\tikzfading[name=eqfadeup, bottom color=transparent!0, top color=transparent!100]
+
+% ---- the mark: four sector bars of equal height (equal risk) under the 5.5% ceiling
+% \eqmark[height]   (default 1em)
+\newcommand{\eqmark}[1][1em]{%
+  \begin{tikzpicture}[x=#1,y=#1,baseline=0pt]
+    \foreach \c [count=\i from 0] in {eqsky,eqaqua,eqsand,eqrose}
+      \fill[\c,rounded corners=0.04*#1] (0.26*\i,0) rectangle ++(0.19,0.72);
+    \fill[eqaccent] (-0.03,0.82) rectangle (1.0,0.92);
+  \end{tikzpicture}}
+
+% ---- full logo: mark + wordmark.  \eqlogo[text colour]{height of mark}
+\newcommand{\eqlogo}[2][eqink]{%
+  \mbox{\raisebox{-0.12\dimexpr#2\relax}{\eqmark[#2]}\hspace{0.32\dimexpr#2\relax}%
+  \begin{tabular}[b]{@{}l@{}}
+    {\eqbrandfont\fontsize{0.62\dimexpr#2\relax}{0.62\dimexpr#2\relax}\selectfont\color{#1}E\,Q\,U\,I\,L\,I\,B\,R\,E}\\[-0.06\dimexpr#2\relax]
+    {\eqbrandlight\fontsize{0.30\dimexpr#2\relax}{0.30\dimexpr#2\relax}\selectfont\color{#1!75!gray}I\,N\,D\,E\,X\ \ S\,O\,L\,U\,T\,I\,O\,N\,S}
+  \end{tabular}}}
+
+% ---- photo cropped to fill a box (like CSS object-fit: cover)
+% \eqphoto[shift]{width}{height}{photo name}
+% shift = fraction of the overflow to pan: 0 centre; if the photo overflows vertically
+% 1 shows the top, -1 the bottom; if it overflows horizontally 1 shows the right, -1 the left.
+\newsavebox\eqbox
+\newlength\eqboxw \newlength\eqboxh
+\newcommand{\eqphoto}[4][0]{%
+  \sbox\eqbox{\includegraphics{\eqassets photos/#4.jpg}}%
+  \setlength\eqboxw{#2}\setlength\eqboxh{#3}%
+  \pgfmathsetmacro\eqwide{(\wd\eqbox/\ht\eqbox) > (\eqboxw/\eqboxh) ? 1 : 0}%
+  \ifnum\eqwide=1
+    \sbox\eqbox{\includegraphics[height=\eqboxh]{\eqassets photos/#4.jpg}}%
+  \else
+    \sbox\eqbox{\includegraphics[width=\eqboxw]{\eqassets photos/#4.jpg}}%
+  \fi
+  \begin{tikzpicture}
+    \clip (0,0) rectangle (\eqboxw,\eqboxh);
+    \ifnum\eqwide=1
+      \node[inner sep=0,anchor=center] at ($(0.5\eqboxw,0.5\eqboxh)-({#1*0.5*(\wd\eqbox-\eqboxw)},0)$) {\usebox\eqbox};
+    \else
+      \node[inner sep=0,anchor=center] at ($(0.5\eqboxw,0.5\eqboxh)+(0,{#1*0.5*(\ht\eqbox-\eqboxh)})$) {\usebox\eqbox};
+    \fi
+  \end{tikzpicture}}
+
+% ---- constituent logo, fitted in a box.  \eqco[box width]{ticker}{box height}
+\newcommand{\eqco}[3][1.4cm]{\raisebox{-0.15\height}{\makebox[#1][c]{\includegraphics[width=#1,height=#3,keepaspectratio]{\eqassets logos/#2.png}}}}
+
+% ---- image credits (CC BY / CC BY-SA attribution)
+\newcommand{\eqcredits}{Photos from Wikimedia Commons:
+King of Hearts (CC BY-SA 4.0); Percival Kestreltail (CC BY-SA 3.0);
+Carol M. Highsmith (public domain); Peellden (CC BY-SA 3.0); Carl Lender (CC BY 2.0); Peter Shanks (CC BY 2.0);
+BigRiz (CC BY-SA 3.0); Francisco Gonzalez (CC BY 2.0); Jos\'e Moutinho (CC BY 2.0); Coolcaesar (CC BY-SA 3.0).
+Photos resized and cropped. Company logos are trademarks of their owners, shown only to identify index constituents;
+no endorsement by, or affiliation with, these companies or any exchange is implied.}

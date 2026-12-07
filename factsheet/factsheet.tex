@@ -1,0 +1,242 @@
+\documentclass[9pt]{extarticle}
+% Compile with XeLaTeX (latexmkrc sets $pdf_mode = 5)
+\usepackage[a4paper,top=4.1cm,bottom=1.6cm,left=1.4cm,right=1.4cm,headheight=0pt,headsep=0pt,footskip=0.8cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Avenir Next}[BoldFont={Avenir Next Demi Bold}, BoldItalicFont={Avenir Next Demi Bold Italic}]
+\newfontfamily\heavy{Avenir Next Heavy}
+\newfontfamily\demi{Avenir Next Demi Bold}
+\usepackage{xcolor,graphicx,booktabs,array,tikz,colortbl,amsmath,fancyhdr,microtype}
+\graphicspath{{../output/figures/}}
+\definecolor{ink}{HTML}{0B1E3F}
+\definecolor{ink2}{HTML}{5B6678}
+\definecolor{accent}{HTML}{F47230}
+\definecolor{paper}{HTML}{F4F6FA}
+\definecolor{inksoft}{HTML}{1C3260}
+\definecolor{sky}{HTML}{257DE0}
+\definecolor{aqua}{HTML}{00B894}
+\definecolor{sand}{HTML}{F2A600}
+\definecolor{rose}{HTML}{EE7FAC}
+\input{../assets/equilibre_brand.tex}
+\newcommand{\fl}[1]{\eqco[1.2cm]{#1}{0.3cm}\hspace{0.25cm}}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{4pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+\newcommand{\head}[1]{\vspace{6pt}{\demi\small\color{accent}\MakeUppercase{#1}}\par\vspace{-2pt}{\color{ink}\rule{\linewidth}{0.6pt}}\par\vspace{2pt}}
+\newcommand{\kpi}[3]{\begin{minipage}[t]{0.235\linewidth}{\heavy\fontsize{20}{22}\selectfont\color{#3}#1}\par\vspace{1pt}{\footnotesize\bfseries #2}\end{minipage}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\tiny\color{ink2}Simulated past performance, January 2016 -- November 2026, before any product fees. Simulated performance is not a reliable indicator of future results. Academic project, not an offer or investment advice.}
+\fancyfoot[R]{\tiny\color{ink2}\thepage/2}
+
+\newcommand{\banner}[2][manhattan_dusk]{%
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[ink] (current page.north west) rectangle ([yshift=-3.3cm]current page.north east);
+  \node[inner sep=0,anchor=north east] at (current page.north east) {\eqphoto[0.5]{0.5\paperwidth}{3.3cm}{#1}};
+  \fill[ink,opacity=0.42] ([xshift=-0.5\paperwidth]current page.north east) rectangle ([yshift=-3.3cm]current page.north east);
+  \fill[ink,path fading=eqfaderight] ([xshift=-0.505\paperwidth]current page.north east) rectangle ([xshift=-0.2\paperwidth,yshift=-3.3cm]current page.north east);
+  \fill[accent] ([yshift=-3.3cm]current page.north west) rectangle ([yshift=-3.36cm]current page.north east);
+  \fill[ink,opacity=0.55,rounded corners=2pt] ([xshift=-0.95cm,yshift=-0.3cm]current page.north east) rectangle ([xshift=-4.6cm,yshift=-1.25cm]current page.north east);
+  \node[anchor=north east,inner sep=0] at ([xshift=-1.2cm,yshift=-0.5cm]current page.north east) {\eqlogo[white]{0.5cm}};
+  \fill[accent] ([xshift=1.4cm,yshift=-0.75cm]current page.north west) rectangle ++(1.1cm,0.1cm);
+  \node[anchor=north west,text=white,font=\tiny\bfseries] at ([xshift=1.4cm,yshift=-0.95cm]current page.north west) {FACTSHEET \;·\; DATA AS OF 27 NOVEMBER 2026 \;·\; USD};
+  \node[anchor=north west,text=white,align=left] at ([xshift=1.4cm,yshift=-1.35cm]current page.north west)
+     {{\demi\fontsize{19}{22}\selectfont Equilibre US Tech Risk Control 5.5\% Index}\\[3pt]{\small\color{white!70!ink}#2}};
+  \node[anchor=south east,font=\heavy\fontsize{46}{46}\selectfont,text=white,opacity=0.35] at ([xshift=-1.1cm,yshift=-3.25cm]current page.north east) {5.5\%};
+\end{tikzpicture}}
+
+\begin{document}
+\thispagestyle{fancy}
+\banner{US tech growth under a 5.5\% volatility ceiling. Total return, weekly rebalancing.}
+
+% ------------------------------------------------------------------ KPIs
+\kpi{7.5\%}{a year since 2016}{accent}\hfill
+\kpi{5.6\%}{realised volatility}{ink}\hfill
+\kpi{$-$8.5\%}{worst fall (Nasdaq-100: $-$35\%)}{ink}\hfill
+\kpi{0.92}{Sharpe ratio (Nasdaq-100: 0.76)}{ink}
+
+\vspace{6pt}
+\begin{minipage}[t]{0.585\linewidth}
+\head{Objective}
+The index gives access to the 20 leading US technology companies while keeping its volatility near a
+\textbf{5.5\% ceiling}, the level of a cautious balanced fund. It is designed as the underlying of
+\textbf{capital-protected barrier notes}: their options pay only if the index stays in a corridor, which needs a stable, known volatility.
+
+\head{How it works}
+\textbf{1. Four sectors.} Semiconductors, Software, Internet, Hardware \& IT services; equal weight inside each.\\
+\textbf{2. Equal risk.} Each Friday, sector weights are set from the 60-day volatilities and correlations so each sector supplies 25\% of the risk.\\
+\textbf{3. 5.5\% ceiling.} Equity exposure $=\min(100\%,\ 5.5\%/\hat\sigma)$, with $\hat\sigma$ the larger of the 20- and 60-day volatility of the mix. The rest earns the 3-month T-bill rate.\\
+When tech volatility spikes, the index moves into cash automatically.
+
+\head{Growth of 100}
+\includegraphics[width=\linewidth]{01b_growth_index_vs_nasdaq_c.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.375\linewidth}
+\head{Key facts}
+\footnotesize
+\begin{tabular}{@{}L{2.35cm}L{3.9cm}@{}}
+Index level & \textbf{219.79} (27 Nov 2026) \\
+Base & 100 on 31 Dec 2015 \\
+Currency & USD, total return \\
+Constituents & 20 US tech stocks, 4 sectors \\
+Volatility target & 5.5\% a year (ceiling) \\
+Max exposure & 100\%, no leverage \\
+Rebalancing & Weekly, Friday close \\
+Cash & 3-month US T-bills \\
+Costs & 10 bp per trade, deducted \\
+Versions & Total return; excess return (for options) \\
+\end{tabular}
+
+\head{Current allocation}
+\begin{tabular}{@{}lrr@{}}
+& Weight & Risk share \\
+\midrule
+{\color{sky}\rule{6pt}{6pt}} Semiconductors & 2.3\% & 25\% \\
+{\color{aqua}\rule{6pt}{6pt}} Software & 3.7\% & 25\% \\
+{\color{sand}\rule{6pt}{6pt}} Internet & 4.3\% & 25\% \\
+{\color{rose}\rule{6pt}{6pt}} Hardware \& IT services & 5.2\% & 25\% \\
+\midrule
+\textbf{Total equity} & \textbf{15.5\%} & \\
+T-bills & 84.5\% & \\
+\bottomrule
+\end{tabular}\par
+{\scriptsize\color{ink2}Low today: the mix's 20-day volatility is 35.6\% (semiconductors near 60\%). Average since 2016: 29\% equity.}
+
+\head{Performance}
+\begin{tabular}{@{}L{2.1cm}R{1.25cm}R{1.35cm}R{1.3cm}@{}}
+& \textbf{Index} & Nasdaq-100 & Index vol \\
+\midrule
+Year to date & 3.1\% & 6.3\% & \\
+1 year & 3.9\% & 7.4\% & 5.9\% \\
+3 years, a year & 7.9\% & 19.5\% & 5.7\% \\
+5 years, a year & 6.2\% & 10.8\% & 5.6\% \\
+10 years, a year & 7.7\% & 19.5\% & 5.6\% \\
+Since 2016, a year & 7.5\% & 18.4\% & 5.6\% \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+\vspace{4pt}
+\begin{minipage}[t]{0.485\linewidth}
+\head{Volatility stays near the ceiling}
+\includegraphics[width=\linewidth]{03_vol_control_c.png}\par
+{\scriptsize\color{ink2}67\% of all 3-month periods had a volatility between 4.5\% and 6.5\%. Every calendar year: 4.8\% to 6.4\%.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\linewidth}
+\head{Risk statistics since 2016}
+\footnotesize
+\begin{tabular}{@{}L{3.6cm}R{1.3cm}R{1.5cm}@{}}
+& \textbf{Index} & Nasdaq-100 \\
+\midrule
+Volatility & 5.6\% & 22.5\% \\
+Maximum drawdown & $-$8.5\% & $-$35.1\% \\
+Worst month & $-$4.0\% & $-$13.6\% \\
+Positive months & 69\% & 64\% \\
+Sortino ratio & 1.18 & 0.98 \\
+Calmar ratio & 0.89 & 0.52 \\
+Beta to Nasdaq-100 & 0.21 & 1.00 \\
+Average equity exposure & 29\% & 100\% \\
+Turnover a year & 132\% & -- \\
+Cost drag a year & 0.13\% & -- \\
+\bottomrule
+\end{tabular}\par\vspace{4pt}
+\includegraphics[width=\linewidth]{14_hero_drawdowns_c.png}
+\end{minipage}
+
+
+% =================================================================== page 2
+\newpage
+\banner[nyse_floor]{Calendar returns, crises, constituents and the twin-win note use case.}
+
+\head{Monthly returns of the index (\%)}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}l*{12}{r}>{\bfseries}r|r@{}}
+& Jan & Feb & Mar & Apr & May & Jun & Jul & Aug & Sep & Oct & Nov & Dec & Year & Nasdaq-100 \\
+\midrule
+2016 & $-$2.0 & 0.1 & 1.9 & $-$0.8 & 2.8 & $-$1.3 & 1.4 & 0.9 & 0.9 & 0.6 & 0.1 & 0.3 & 4.9 & 7.1 \\
+2017 & 2.1 & 2.3 & 1.8 & 1.6 & 2.1 & $-$0.5 & 1.2 & 1.2 & 0.6 & 4.3 & 1.2 & $-$0.1 & 19.1 & 32.7 \\
+2018 & 4.5 & $-$1.1 & $-$1.1 & 0.1 & 1.5 & 0.0 & 0.4 & 2.8 & 0.3 & $-$4.0 & 0.4 & $-$1.2 & 2.4 & $-$0.1 \\
+2019 & 1.5 & 1.0 & 1.1 & 2.4 & $-$3.2 & 2.2 & 1.0 & $-$1.0 & 0.0 & 0.8 & 1.5 & 1.5 & 9.1 & 39.0 \\
+2020 & 1.6 & $-$1.1 & $-$1.2 & 0.9 & 0.6 & 0.9 & 1.1 & 2.4 & $-$1.0 & $-$0.9 & 2.4 & 1.0 & 6.7 & 48.4 \\
+2021 & $-$0.1 & 0.5 & 1.0 & 1.3 & 0.1 & 1.7 & 1.0 & 2.2 & $-$2.3 & 1.9 & 0.8 & 0.8 & 9.1 & 27.4 \\
+2022 & $-$2.5 & $-$1.6 & 0.6 & $-$2.5 & 0.0 & $-$1.1 & 1.8 & $-$0.9 & $-$2.1 & 1.8 & 1.6 & $-$0.9 & $-$6.0 & $-$32.6 \\
+2023 & 2.2 & $-$0.2 & 2.9 & 0.1 & 3.0 & 2.0 & 2.0 & 0.2 & $-$1.9 & 0.2 & 3.7 & 1.8 & 16.9 & 54.9 \\
+2024 & 1.7 & 1.8 & 0.9 & $-$1.8 & 1.4 & 2.9 & 0.6 & 0.2 & 1.8 & 0.0 & 2.5 & 0.2 & 12.7 & 25.6 \\
+2025 & 1.6 & $-$1.1 & $-$2.0 & $-$0.6 & 1.4 & 1.6 & $-$0.4 & 0.6 & 2.9 & 1.7 & $-$0.2 & 0.3 & 5.9 & 20.8 \\
+2026 & $-$0.7 & $-$2.0 & $-$1.1 & 4.0 & 4.0 & $-$2.1 & 1.2 & 1.7 & 0.4 & $-$0.5 & $-$1.4 & & 3.1 & 6.3 \\
+\bottomrule
+\end{tabular}
+\normalsize\footnotesize
+\setlength{\tabcolsep}{4pt}
+
+\vspace{4pt}
+\begin{minipage}[t]{0.485\linewidth}
+\head{Allocation through time}
+\includegraphics[width=\linewidth,height=4.3cm,keepaspectratio]{02_allocation_c.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\linewidth}
+\head{Return during market episodes}
+\begin{tabular}{@{}L{3.3cm}R{1.2cm}R{1.6cm}@{}}
+& \textbf{Index} & Nasdaq-100 \\
+\midrule
+COVID crash, 2020 & $-$5.3\% & $-$27.2\% \\
+2022 tech sell-off & $-$6.4\% & $-$34.7\% \\
+2023--24 AI rally & +26.7\% & +90.7\% \\
+Aug-2024 carry unwind & $-$3.0\% & $-$13.6\% \\
+Apr-2025 tariff shock & $-$6.2\% & $-$22.7\% \\
+\bottomrule
+\end{tabular}\par
+{\scriptsize\color{ink2}The index gives up most of the rallies to avoid most of the falls.}
+\end{minipage}
+
+\vspace{2pt}
+\begin{minipage}[t]{0.485\linewidth}
+\head{Constituents}
+{\renewcommand{\arraystretch}{1.0}\begin{tabular}{@{}>{\bfseries}p{2.0cm}@{}l@{}}
+\textcolor{sky}{Semiconductors} & \fl{NVDA}\fl{AVGO}\fl{INTC}\fl{QCOM}\rule[-0.12cm]{0pt}{0.48cm}\\
+ & \fl{TXN}\fl{AMAT}\fl{MU}\rule[-0.12cm]{0pt}{0.48cm}\\
+\textcolor{aqua}{Software} & \fl{MSFT}\fl{ORCL}\fl{ADBE}\fl{CRM}\rule[-0.12cm]{0pt}{0.48cm}\\
+\textcolor{sand}{Internet} & \fl{GOOGL}\fl{AMZN}\fl{META}\fl{NFLX}\rule[-0.12cm]{0pt}{0.48cm}\\
+ & \fl{PYPL}\rule[-0.12cm]{0pt}{0.48cm}\\
+\textcolor{rose}{Hardware \& IT} & \fl{AAPL}\fl{CSCO}\fl{IBM}\fl{ACN}\rule[-0.12cm]{0pt}{0.48cm}\\
+\end{tabular}}\par
+{\scriptsize\color{ink2}The 20 largest US tech companies on 31 December 2015, fixed with the information of that date.}
+
+\head{Liquidity}
+Least liquid stock: PayPal, \$819m traded a day. At its highest-ever weight (4.3\%), a \$500m product would trade 2.6\% of a day's volume. Capacity at 5\% of daily volume: about \$1bn.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\linewidth}
+\head{Use case: 2-year capital-protected twin win}
+\begin{tabular}{@{}L{3.6cm}R{1.2cm}R{1.6cm}@{}}
+Per 100 invested & \textbf{Index} & Nasdaq-100 \\
+\midrule
+Zero-coupon (rate 4.15\%) & 92.0 & 92.0 \\
+Fees (1\% a year) & 2.0 & 2.0 \\
+Option budget & 6.0 & 6.0 \\
+Barrier call + barrier put & 2.85 & 0.43 \\
+\textbf{Participation, up or down} & \textbf{210\%} & 1,399\% \\
+\midrule
+\textbf{Notes that paid, 2016--24} & \textbf{85\%} & 5\% \\
+Average return a year & 7.4\% & 1.5\% \\
+\bottomrule
+\end{tabular}\par
+{\scriptsize\color{ink2}Repays 100 plus the participation times the move, up or down, if the index stays between $-$7\% and +20\% for 2 years; a touched barrier leaves the capital. Monte Carlo pricing, index at 7\% vol. 107 notes issued monthly. Not a dealer quote.}\par
+
+\end{minipage}
+
+\vspace{4pt}
+\head{Where the return came from}
+\centering\includegraphics[height=3.7cm]{15_contribution_c.png}\raggedright
+
+\head{Risks}
+{\footnotesize Equity risk remains: the index lost 8.5\% from peak to trough in 2022. Volatility can jump faster than a weekly rebalancing reacts (3-month volatility reached 9.1\% in 2020). The index invests in 20 stocks of one sector and one country. The ceiling limits gains in strong markets (2023--24: +27\% against +91\%). Results come from one strong decade for US tech. Data: Yahoo Finance total-return prices and 3-month T-bill yields; calculation and code by the project team.}
+
+\vspace{1pt}{\fontsize{4.6}{5.4}\selectfont\color{ink2}\eqcredits\par}
+\end{document}

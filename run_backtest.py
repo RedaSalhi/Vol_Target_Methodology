@@ -1,38 +1,32 @@
-"""Run the full US Tech Volatility-Targeting study.
+"""Backtest of the Equilibre US Tech Risk Control 5.5% Index.
 
-    python run_backtest.py            # uses cached data in data/prices.csv
+    python run_backtest.py            # uses cached data in data/
     python run_backtest.py --refresh  # re-download from Yahoo Finance
 
-Two universes are run side by side:
-    * 20 stocks  - the full equal-weighted basket (original methodology)
-    * Top-5      - at every weekly rebalance, the 5 names with the best past
-                   momentum (6 months by default) are re-selected from the full
-                   20-stock basket and weighted in proportion to their momentum
-                   (40% cap per name, equal weights if any momentum is <= 0).
-
-A third run applies the same five strategies to US health care equipment stocks
-(benchmark: IHI) to compare the two sectors.
-
 Outputs (in ./output):
-    results.xlsx    - every table (summary, episodes, calendar years, robustness,
-                      Top-5 holdings at each rebalance)
-    figures/*.png   - charts for the pitch deck (*_top5.png for the Top-5 variant)
+    results.xlsx    every table (summary, levels, weights, diagnostics, robustness,
+                    attribution, drawdowns, note illustration)
+    figures/*.png   charts used by the presentation, report, factsheet and handbook
 """
 import argparse
 
+import numpy as np
 import pandas as pd
 
-from voltarget import backtest as B, config as C, metrics as M, plots as P  # noqa
-from voltarget.data import load_health_prices, load_prices
+from voltarget import backtest as B, config as C, metrics as M, plots as P, product as PR
+from voltarget.data import load_adv, load_prices
 
-FMT_PCT = ["CAGR", "Ann. volatility", "Max drawdown", "Worst month", "Tracking error vs benchmark",
-           "Avg exposure", "Ann. turnover (one-way)", "Ann. cost drag"]
+PCT = ["CAGR", "Ann. volatility", "Max drawdown", "Worst month", "Best month",
+       "Positive months", "Tracking error vs Nasdaq-100", "Avg equity exposure",
+       "Ann. turnover", "Ann. cost drag"]
+ROBUST_COLS = ["CAGR", "Ann. volatility", "Sharpe (excess of T-bill)", "Max drawdown",
+               "Avg equity exposure", "Ann. turnover"]
 
 
 def pretty(df: pd.DataFrame) -> pd.DataFrame:
     out = df.copy().astype(object)
     for c in df.columns:
-        if c in FMT_PCT:
+        if c in PCT:
             out[c] = df[c].map(lambda v: f"{v:.1%}")
         elif c == "Final value of $100":
             out[c] = df[c].map(lambda v: f"${v:,.0f}")
@@ -41,79 +35,59 @@ def pretty(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-TOP5 = dict(n_select=C.N_SELECT, suffix=C.TOP_SUFFIX)
-ROBUST_COLS = ["CAGR", "Ann. volatility", "Sharpe (excess of T-bill)",
-               "Max drawdown", "Ann. turnover (one-way)"]
-
-
-HEALTH = dict(bench_name=C.HEALTH_BENCHMARK_NAME)
-
-
-def robustness(stocks, bench, rf, universe: dict | None = None) -> pd.DataFrame:
-    """S2 (15% target) and S3 (conditional) under alternative estimators and cost levels.
-    `universe` = extra run_all kwargs (e.g. TOP5)."""
-    universe = universe or {}
+def robustness(stocks, bench, rf) -> pd.DataFrame:
+    """The index under alternative estimation and trading choices."""
     cases = {
-        "20d rolling, 10bp (base)": dict(vol_window=20),
-        "60d rolling, 10bp": dict(vol_window=60),
-        "EWMA lambda=0.94, 10bp": dict(estimator="ewma"),
-        "20d rolling, 0bp": dict(vol_window=20, tc_bps=0),
-        "20d rolling, 25bp": dict(vol_window=20, tc_bps=25),
+        "Base case": {},
+        "Covariance on 20 days": dict(cov_window=20),
+        "Covariance on 120 days": dict(cov_window=120),
+        "Covariance on 250 days": dict(cov_window=250),
+        "Ex-ante vol on 20 days only": dict(vol_windows=(20,)),
+        "Ex-ante vol on 60 days only": dict(vol_windows=(60,)),
+        "Daily rebalancing": dict(freq=None),
+        "Monthly rebalancing": dict(freq="M"),
+        "Inverse-vol weights (no correlation)": dict(method="inverse_vol"),
+        "Equal sector weights": dict(method="equal"),
+        "No transaction costs": dict(tc_bps=0),
+        "Costs of 25 bp": dict(tc_bps=25),
     }
-    if universe.get("n_select"):
-        cases["3-month momentum"] = dict(mom_window=63)
-        cases["12-1 month momentum"] = dict(mom_window=231, mom_skip=21)
-        cases["Equal weights (no momentum weighting)"] = dict(weighting="equal")
-        cases["Momentum weights, no 40% cap"] = dict(cap=None)
-        cases["Top-3 instead of Top-5"] = dict(n_select=3)
-        cases["Top-10 instead of Top-5"] = dict(n_select=10)
     rows = {}
-    sfx = universe.get("suffix", "")
     for label, kw in cases.items():
-        res, _ = B.run_all(stocks, bench, rf, **{**universe, **kw})
-        s = M.summary(res, rf, universe.get("bench_name", C.BENCHMARK_NAME))
-        for n in ["S2 Vol Target 15%", "S3 Conditional VT"]:
-            rows[(label, n)] = s.loc[n + sfx, ROBUST_COLS]
+        res, _, _ = B.run_all(stocks, bench, rf, comparisons=False, **kw)
+        rows[label] = M.summary({**res, C.BENCHMARK_NAME: B.buy_and_hold(C.BENCHMARK_NAME, bench)},
+                                rf).loc[C.INDEX_SHORT, ROBUST_COLS]
     return pd.DataFrame(rows).T
 
 
-def top5_weights(stocks) -> pd.DataFrame:
-    """Target Top-5 weights on each rebalance date of the backtest."""
-    w = B.top_n_weights(stocks)
-    idx = w.index[w.index >= pd.Timestamp(C.BACKTEST_START)]
-    return w.loc[B.rebalance_dates(idx)]
+def subperiods(results, rf) -> pd.DataFrame:
+    periods = {"2016-2019": ("2016", "2019"), "2020-2022": ("2020", "2022"),
+               "2023-today": ("2023", None)}
+    out = {}
+    for lab, (a, b) in periods.items():
+        sub = {n: B.Result(n, r.returns.loc[a:b], r.gross_returns.loc[a:b],
+                           r.exposure.loc[a:b], r.turnover.loc[a:b], r.costs.loc[a:b])
+               for n, r in results.items()}
+        s = M.summary(sub, rf)
+        for n in s.index:
+            out[(lab, n)] = s.loc[n, ["CAGR", "Ann. volatility", "Sharpe (excess of T-bill)",
+                                      "Max drawdown"]]
+    return pd.DataFrame(out).T
 
 
-def holdings_table(stocks) -> pd.DataFrame:
-    """Names, momentum and target weight in the Top-5 basket at each rebalance."""
-    W = top5_weights(stocks)
-    mom = B.momentum(stocks, C.MOMENTUM_WINDOW, C.MOMENTUM_SKIP)
+def liquidity(idx_res, adv: pd.Series, aum: float = 500e6, part: float = 0.05):
+    """Largest weight of each stock in the index and the fund size it allows."""
     rows = {}
-    for d, w in W.iterrows():
-        names = mom.loc[d][w > 0].sort_values(ascending=False)
-        rows[d.date()] = {f"#{i+1}": f"{t} {w[t]:.0%} (mom {m:+.0%})"
-                          for i, (t, m) in enumerate(names.items())}
-    return pd.DataFrame(rows).T
-
-
-def weight_stats(stocks) -> pd.Series:
-    """How concentrated the momentum-weighted Top-5 basket is."""
-    W = top5_weights(stocks)
-    mx = W.max(axis=1)
-    equal = (W[W > 0].std(axis=1) < 1e-9)
-    return pd.Series({
-        "Average largest weight": mx.mean(),
-        "Average smallest weight": W[W > 0].min(axis=1).mean(),
-        "Share of weeks at the 40% cap": (mx >= C.MAX_WEIGHT - 1e-9).mean() if C.MAX_WEIGHT else 0.0,
-        "Share of weeks in equal-weight fallback": equal.mean(),
-    })
-
-
-def selection_frequency(stocks) -> pd.Series:
-    """Share of weekly rebalances in which each stock is part of the Top-5."""
-    sel = B.top_n_selection(stocks, C.N_SELECT, C.MOMENTUM_WINDOW, C.MOMENTUM_SKIP)
-    idx = sel.index[sel.index >= pd.Timestamp(C.BACKTEST_START)]
-    return sel.loc[B.rebalance_dates(idx)].mean().sort_values(ascending=False)
+    for sector, tickers in C.SECTORS.items():
+        w = idx_res.weights[sector]
+        for t in tickers:
+            wmax = w.max() / len(tickers)
+            wavg = w.mean() / len(tickers)
+            rows[t] = {"Company": C.NAMES[t], "Sector": sector,
+                       "ADV (USD m)": adv[t] / 1e6,
+                       "Average weight": wavg, "Maximum weight": wmax,
+                       "Share of ADV at max weight, $500m": aum * wmax / adv[t],
+                       "Capacity (USD bn)": part * adv[t] / wmax / 1e9}
+    return pd.DataFrame(rows).T.sort_values("Capacity (USD bn)")
 
 
 def main(refresh: bool = False):
@@ -121,75 +95,111 @@ def main(refresh: bool = False):
     print(f"Data: {stocks.index[0].date()} -> {stocks.index[-1].date()}, "
           f"{stocks.shape[1]} stocks")
 
-    results, sigma = B.run_all(stocks, bench, rf)
-    res5, sigma5 = B.run_all(stocks, bench, rf, **TOP5)
+    results, diag, sec_r = B.run_all(stocks, bench, rf)
+    idx = results[C.INDEX_SHORT]
     stats = M.summary(results, rf)
-    stats5 = M.summary(res5, rf)
-    allres = {**results, **{n: r for n, r in res5.items() if "QQQ" not in n}}
-    stats_all = M.summary(allres, rf)
-    episodes = M.episode_returns(allres)
-    calendar = M.calendar_returns(allres)
+    sectors = M.summary({**{s: B.Result(s, sec_r[s].loc[C.BACKTEST_START:],
+                                        sec_r[s].loc[C.BACKTEST_START:],
+                                        pd.Series(1.0, index=sec_r.loc[C.BACKTEST_START:].index),
+                                        sec_r[s].loc[C.BACKTEST_START:] * 0,
+                                        sec_r[s].loc[C.BACKTEST_START:] * 0)
+                            for s in C.SECTORS},
+                         C.BENCHMARK_NAME: results[C.BENCHMARK_NAME]}, rf)
+    volctl = pd.DataFrame({n: M.vol_control(r.returns) for n, r in results.items()})
+    episodes = M.episode_returns(results)
+    calendar = M.calendar_returns(results)
+    monthly = M.monthly_table(idx.returns)
+    attrib = M.attribution(idx, sec_r, rf)
+    dds = M.drawdown_table(idx.returns)
+    dds_q = M.drawdown_table(results[C.BENCHMARK_NAME].returns)
     robust = robustness(stocks, bench, rf)
-    robust5 = robustness(stocks, bench, rf, TOP5)
-    hstocks, hbench, hrf = load_health_prices(refresh)
-    resH, sigmaH = B.run_all(hstocks, hbench, hrf, **HEALTH)
-    statsH = M.summary(resH, hrf, C.HEALTH_BENCHMARK_NAME)
-    episodesH = M.episode_returns(resH)
-    calendarH = M.calendar_returns(resH)
-    robustH = robustness(hstocks, hbench, hrf, HEALTH)
-    holdings = holdings_table(stocks)
-    freq = selection_frequency(stocks)
-    wstats = weight_stats(stocks)
+    subs = subperiods(results, rf)
+    try:
+        adv = load_adv(refresh)
+        liq = liquidity(idx, adv)
+    except Exception as e:                       # offline and no cache
+        print("ADV unavailable:", e)
+        liq = pd.DataFrame()
 
-    pd.set_option("display.width", 250, "display.max_columns", 20)
-    print("\n=== Summary, 20 stocks (backtest from", C.BACKTEST_START, ") ===")
+    # Capital-protected twin-win note (Monte Carlo pricing, monthly-issue backtest)
+    rate = C.NOTE_RATE or PR.latest_rate(rf)
+    er = PR.excess_return(idx.returns, rf)
+    er_q = PR.excess_return(results[C.BENCHMARK_NAME].returns, rf)
+    terms = pd.DataFrame({
+        C.INDEX_SHORT: PR.twin_win_terms(C.INDEX_PRICING_VOL, rate),
+        C.BENCHMARK_NAME: PR.twin_win_terms(C.NASDAQ_PRICING_VOL, rate)}).T
+    notes = PR.historical_notes(er, terms.loc[C.INDEX_SHORT, "Participation"])
+    notes_q = PR.historical_notes(er_q, terms.loc[C.BENCHMARK_NAME, "Participation"])
+    notes_sum = pd.DataFrame({C.INDEX_SHORT: PR.notes_summary(notes),
+                              C.BENCHMARK_NAME: PR.notes_summary(notes_q)})
+    sens = PR.sensitivity(rate)
+    grid = PR.barrier_grid({C.INDEX_SHORT: (er, C.INDEX_PRICING_VOL),
+                            C.BENCHMARK_NAME: (er_q, C.NASDAQ_PRICING_VOL)}, rate)
+
+    pd.set_option("display.width", 250, "display.max_columns", 30)
+    print(f"\n=== Summary (from {C.BACKTEST_START}) ===")
     print(pretty(stats).T.to_string())
-    print(f"\n=== Summary, Top-{C.N_SELECT} momentum ({C.MOMENTUM_WINDOW}d) "
-          "re-selected from the 20 at each rebalance ===")
-    print(pretty(stats5).T.to_string())
-    print("\n=== Returns during market episodes ===")
+    print("\n=== Sector sub-indices ===")
+    print(pretty(sectors).T.to_string())
+    print("\n=== Volatility control ===")
+    print(volctl.map(lambda v: f"{v:.1%}").to_string())
+    print("\n=== Episodes ===")
     print(episodes.T.map(lambda v: f"{v:.1%}").to_string())
-    print("\n=== Robustness, 20 stocks ===")
+    print("\n=== Calendar years ===")
+    print(calendar.map(lambda v: f"{v:.1%}").to_string())
+    print("\n=== Attribution (index) ===")
+    print(attrib.map(lambda v: f"{v:.2%}").to_string())
+    print("\n=== Deepest drawdowns, index ===")
+    print(dds.to_string())
+    print("\n=== Deepest drawdowns, Nasdaq-100 ===")
+    print(dds_q.to_string())
+    print("\n=== Robustness ===")
     print(robust.to_string(float_format=lambda v: f"{v:.3f}"))
-    print(f"\n=== Robustness, Top-{C.N_SELECT} ===")
-    print(robust5.to_string(float_format=lambda v: f"{v:.3f}"))
-    print("\n=== Summary, US health care equipment ===")
-    print(pretty(statsH).T.to_string())
-    print("\n=== Health care equipment, returns during market episodes ===")
-    print(episodesH.T.map(lambda v: f"{v:.1%}").to_string())
-    print("\n=== Robustness, health care equipment ===")
-    print(robustH.to_string(float_format=lambda v: f"{v:.3f}"))
-    print(f"\n=== Share of weekly rebalances in the Top-{C.N_SELECT} ===")
-    print(freq.map(lambda v: f"{v:.0%}").to_string())
-    print("\n=== Top-5 weights ===")
-    print(wstats.map(lambda v: f"{v:.1%}").to_string())
+    print("\n=== Sub-periods ===")
+    print(subs.to_string(float_format=lambda v: f"{v:.3f}"))
+    if not liq.empty:
+        print("\n=== Liquidity ===")
+        print(liq.to_string())
+    d = diag.loc[C.BACKTEST_START:]
+    print("\n=== Diagnostics (averages over the backtest) ===")
+    print(d.mean().to_string(float_format=lambda v: f"{v:.3f}"))
+    print("min exposure", d.exposure.min(), d.exposure.idxmin().date(),
+          "max", d.exposure.max(), d.exposure.idxmax().date())
+    print(f"\n=== Twin-win terms (rate {rate:.2%}, {C.NOTE_MATURITY}y, barriers "
+          f"+{C.NOTE_UP_BARRIER - 1:.0%} / -{1 - C.NOTE_DOWN_BARRIER:.0%}, {C.MC_PATHS:,} MC paths) ===")
+    print(terms.T.to_string(float_format=lambda v: f"{v:.4f}"))
+    print("\nParticipation sensitivity (pricing vol x rate)\n",
+          sens.to_string(float_format=lambda v: f"{v:.0%}"))
+    print("\nNotes issued every month\n", notes_sum.to_string(float_format=lambda v: f"{v:.3f}"))
+    print("\nBarrier grid\n", grid.to_string(float_format=lambda v: f"{v:.3f}"))
+    print(f"Realised vol ER index {PR.realised_vol(er):.2%}")
 
     C.OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     with pd.ExcelWriter(C.OUTPUT_DIR / "results.xlsx") as xw:
-        stats_all.to_excel(xw, sheet_name="Summary")
-        stats.to_excel(xw, sheet_name="Summary 20 stocks")
-        stats5.to_excel(xw, sheet_name="Summary Top-5")
+        stats.to_excel(xw, sheet_name="Summary")
+        sectors.to_excel(xw, sheet_name="Sector sub-indices")
+        volctl.to_excel(xw, sheet_name="Volatility control")
         episodes.T.to_excel(xw, sheet_name="Episodes")
         calendar.to_excel(xw, sheet_name="Calendar years")
-        robust.to_excel(xw, sheet_name="Robustness 20 stocks")
-        robust5.to_excel(xw, sheet_name="Robustness Top-5")
-        statsH.to_excel(xw, sheet_name="Summary Health")
-        episodesH.T.to_excel(xw, sheet_name="Episodes Health")
-        calendarH.to_excel(xw, sheet_name="Calendar years Health")
-        robustH.to_excel(xw, sheet_name="Robustness Health")
-        pd.DataFrame({n: r.nav for n, r in resH.items()}).to_excel(xw, sheet_name="NAV Health")
-        pd.DataFrame({n: r.exposure for n, r in resH.items()}).to_excel(xw, sheet_name="Exposure Health")
-        holdings.to_excel(xw, sheet_name="Top-5 holdings")
-        freq.rename("Share of rebalances").to_excel(xw, sheet_name="Top-5 frequency")
-        wstats.rename("Value").to_excel(xw, sheet_name="Top-5 weights")
-        pd.DataFrame({n: r.nav for n, r in allres.items()}).to_excel(xw, sheet_name="NAV")
-        pd.DataFrame({n: r.exposure for n, r in allres.items()}).to_excel(xw, sheet_name="Exposure")
-    P.make_all(results, sigma, stats)
-    P.make_all(res5, sigma5, stats5, tag="_top5", label="Top-5 momentum - ")
-    P.compare_universes(results, res5, stats, stats5)
-    P.make_all(resH, sigmaH, statsH, tag="_health", label="Health care equipment - ")
-    P.compare_sectors(results, resH, stats, statsH)
-    P.exposure_sectors(results, resH)
+        monthly.to_excel(xw, sheet_name="Monthly returns")
+        attrib.to_excel(xw, sheet_name="Attribution")
+        dds.to_excel(xw, sheet_name="Drawdowns index", index=False)
+        robust.to_excel(xw, sheet_name="Robustness")
+        subs.to_excel(xw, sheet_name="Sub-periods")
+        if not liq.empty:
+            liq.to_excel(xw, sheet_name="Liquidity")
+        diag.loc[C.BACKTEST_START:].to_excel(xw, sheet_name="Rebalancing diagnostics")
+        pd.DataFrame({n: r.level for n, r in results.items()}).to_excel(xw, sheet_name="Levels")
+        idx.weights.to_excel(xw, sheet_name="Index weights")
+        terms.T.to_excel(xw, sheet_name="Note terms")
+        sens.to_excel(xw, sheet_name="Note sensitivity")
+        notes_sum.to_excel(xw, sheet_name="Notes summary")
+        notes.to_excel(xw, sheet_name="Notes on index")
+        notes_q.to_excel(xw, sheet_name="Notes on Nasdaq-100")
+        grid.to_excel(xw, sheet_name="Twin-win barrier grid", index=False)
+
+    P.make_all(results, diag, sec_r, rf, notes, notes_q, terms, stats=stats, sectors=sectors,
+               cal=calendar, ep=episodes, attrib=attrib, rate=rate)
     print(f"\nSaved tables to {C.OUTPUT_DIR / 'results.xlsx'} and charts to {C.FIG_DIR}")
 
 
